@@ -7,6 +7,7 @@ import Cities from "../pages/systemuser/Cities";
 import Users from "../pages/systemuser/Users";
 import Businesses from "../pages/systemuser/Businesses";
 import BusinessGroups from "../pages/systemuser/BusinessGroups";
+import DbBackups from "../pages/systemuser/DbBackups";
 import PrivateSystemUserRoute from "./PrivateSystemUserRoute";
 import ScrollToTop from "../components/ScrollToTop";
 
@@ -94,6 +95,14 @@ const SystemUserRoutes = [
           </PrivateSystemUserRoute>
         ),
       },
+      {
+        path: "db-backups",
+        element: (
+          <PrivateSystemUserRoute>
+            <DbBackups />
+          </PrivateSystemUserRoute>
+        ),
+      },
     ],
   },
   // Also support alias /systemuser
@@ -177,6 +186,14 @@ const SystemUserRoutes = [
         element: (
           <PrivateSystemUserRoute>
             <Cities />
+          </PrivateSystemUserRoute>
+        ),
+      },
+      {
+        path: "db-backups",
+        element: (
+          <PrivateSystemUserRoute>
+            <DbBackups />
           </PrivateSystemUserRoute>
         ),
       },

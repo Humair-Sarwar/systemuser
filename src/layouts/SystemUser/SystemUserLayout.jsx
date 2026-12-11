@@ -7,6 +7,7 @@ import PublicOutlinedIcon from "@mui/icons-material/PublicOutlined";
 import PeopleOutlineRoundedIcon from "@mui/icons-material/PeopleOutlineRounded";
 import StorefrontOutlinedIcon from "@mui/icons-material/StorefrontOutlined";
 import BusinessRoundedIcon from "@mui/icons-material/BusinessRounded";
+import StorageRoundedIcon from "@mui/icons-material/StorageRounded";
 import AdminSidebar from "../../components/AdminSidebar";
 import AdminHeader from "../../components/AdminHeader";
 
@@ -51,6 +52,11 @@ const SYSTEM_USER_NAVIGATION = [
         title: "Cities",
       },
     ],
+  },
+  {
+    segment: "db-backups",
+    title: "DB Backups",
+    icon: <StorageRoundedIcon />,
   },
 ];
 

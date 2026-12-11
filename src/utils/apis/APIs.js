@@ -687,3 +687,50 @@ export const getSystemDashboardStatsApi = async () => {
         return error;
     }
 };
+
+export const getSystemBackupsApi = async (params = {}) => {
+    try {
+        const response = await api.get('/api/systemuser/backups', { params });
+        return response;
+    } catch (error) {
+        return error;
+    }
+};
+
+export const createSystemBackupApi = async (data) => {
+    try {
+        const response = await api.post('/api/systemuser/backups', data);
+        return response;
+    } catch (error) {
+        return error;
+    }
+};
+
+export const downloadSystemBackupApi = async (id) => {
+    try {
+        const response = await api.get(`/api/systemuser/backups/${id}/download`, {
+            responseType: 'blob',
+        });
+        return response;
+    } catch (error) {
+        return error;
+    }
+};
+
+export const deleteSystemBackupApi = async (id) => {
+    try {
+        const response = await api.delete(`/api/systemuser/backups/${id}`);
+        return response;
+    } catch (error) {
+        return error;
+    }
+};
+
+export const updateSystemBackupSettingsApi = async (data) => {
+    try {
+        const response = await api.put('/api/systemuser/backups/settings', data);
+        return response;
+    } catch (error) {
+        return error;
+    }
+};

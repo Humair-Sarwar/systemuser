@@ -11,6 +11,7 @@ import { NavLink, useNavigate, useLocation } from "react-router-dom";
 
 // Icons
 import LogoutIcon from "@mui/icons-material/Logout";
+import AdminPanelSettingsIcon from "@mui/icons-material/AdminPanelSettings";
 import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
 import KeyboardArrowUpIcon from "@mui/icons-material/KeyboardArrowUp";
 
@@ -27,7 +28,7 @@ const BADGE_MAP = {
   Settings: 3,
 };
 
-const AdminSidebar = ({ navigation, sidebarOpen, title, baseRoute = "/systermuser" }) => {
+const AdminSidebar = ({ navigation, sidebarOpen, baseRoute = "/systermuser" }) => {
   const navigate = useNavigate();
   const logoutMutation = useLogout();
   const location = useLocation();
@@ -219,22 +220,32 @@ const AdminSidebar = ({ navigation, sidebarOpen, title, baseRoute = "/systermuse
           : "admin-side-style"
       }
     >
-      {/* 1. Brand Logo Header (Shows official logo instead of Teknova Store text) */}
+      {/* 1. Brand Logo Header */}
       <Box className="store-selector-header">
         <NavLink
           to="/systermuser/dashboard"
-          style={{ display: "flex", alignItems: "center", textDecoration: "none" }}
+          style={{ display: "flex", alignItems: "center", gap: "10px", textDecoration: "none" }}
         >
-          <img
-            src="/self_mart_1755699970080.png"
-            alt="Logo"
-            style={{
-              height: "36px",
-              maxWidth: "175px",
-              objectFit: "contain",
-              display: "block",
+          <Box
+            sx={{
+              width: 34,
+              height: 34,
+              borderRadius: "9px",
+              background: "linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%)",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              boxShadow: "0 4px 12px rgba(37, 99, 235, 0.28)",
+              flexShrink: 0,
             }}
-          />
+          >
+            <AdminPanelSettingsIcon sx={{ fontSize: 20, color: "#ffffff" }} />
+          </Box>
+          <Box>
+            <Typography sx={{ fontWeight: 700, fontSize: "14.5px", color: "#0f172a", lineHeight: 1.15, letterSpacing: "-0.01em" }}>
+              System Console
+            </Typography>
+          </Box>
         </NavLink>
         <span className="pro-badge-pill" style={{ backgroundColor: "#2563eb" }}>Admin</span>
       </Box>

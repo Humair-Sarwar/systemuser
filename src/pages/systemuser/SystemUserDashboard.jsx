@@ -42,6 +42,9 @@ const SystemUserDashboard = () => {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
   const [stats, setStats] = useState(null);
+  const [hoveredMonthIndex, setHoveredMonthIndex] = useState(null);
+  const [showBusinesses, setShowBusinesses] = useState(true);
+  const [showUsers, setShowUsers] = useState(true);
 
   const fetchDashboardStats = async () => {
     try {
@@ -95,8 +98,8 @@ const SystemUserDashboard = () => {
     (packageDistribution.Premium || 0) || 1;
 
   const maxChartValue = Math.max(
-    ...growthChart.businesses,
-    ...growthChart.users,
+    ...(showBusinesses ? growthChart.businesses : [0]),
+    ...(showUsers ? growthChart.users : [0]),
     5
   );
 
@@ -559,16 +562,50 @@ const SystemUserDashboard = () => {
                   Monthly distribution of new businesses and registered users
                 </Typography>
               </Box>
-              <Stack direction="row" spacing={2}>
-                <Box sx={{ display: "flex", alignItems: "center", gap: 0.75 }}>
+              <Stack direction="row" spacing={1.5}>
+                <Box
+                  onClick={() => {
+                    if (showBusinesses && !showUsers) return;
+                    setShowBusinesses((p) => !p);
+                  }}
+                  sx={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 0.75,
+                    cursor: "pointer",
+                    px: 1,
+                    py: 0.4,
+                    borderRadius: "8px",
+                    opacity: showBusinesses ? 1 : 0.45,
+                    transition: "all 0.15s ease",
+                    "&:hover": { bgcolor: "rgba(37, 99, 235, 0.08)" },
+                  }}
+                >
                   <Box sx={{ width: 10, height: 10, borderRadius: "50%", backgroundColor: "#2563eb" }} />
-                  <Typography sx={{ fontSize: "12px", color: "#475569", fontWeight: 500 }}>
+                  <Typography sx={{ fontSize: "12px", color: "#475569", fontWeight: 600 }}>
                     Businesses
                   </Typography>
                 </Box>
-                <Box sx={{ display: "flex", alignItems: "center", gap: 0.75 }}>
+                <Box
+                  onClick={() => {
+                    if (showUsers && !showBusinesses) return;
+                    setShowUsers((p) => !p);
+                  }}
+                  sx={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 0.75,
+                    cursor: "pointer",
+                    px: 1,
+                    py: 0.4,
+                    borderRadius: "8px",
+                    opacity: showUsers ? 1 : 0.45,
+                    transition: "all 0.15s ease",
+                    "&:hover": { bgcolor: "rgba(16, 185, 129, 0.08)" },
+                  }}
+                >
                   <Box sx={{ width: 10, height: 10, borderRadius: "50%", backgroundColor: "#10b981" }} />
-                  <Typography sx={{ fontSize: "12px", color: "#475569", fontWeight: 500 }}>
+                  <Typography sx={{ fontSize: "12px", color: "#475569", fontWeight: 600 }}>
                     Users
                   </Typography>
                 </Box>
@@ -576,16 +613,67 @@ const SystemUserDashboard = () => {
             </Box>
 
             {/* Custom Interactive SVG Chart */}
-            <Box sx={{ width: "100%", height: 260, position: "relative", pt: 1 }}>
+            <Box
+              sx={{ width: "100%", height: 260, position: "relative", pt: 1 }}
+              onMouseLeave={() => setHoveredMonthIndex(null)}
+            >
+              {/* Floating Hover Tooltip */}
+              {hoveredMonthIndex !== null && growthChart.months[hoveredMonthIndex] && (
+                <Paper
+                  elevation={0}
+                  sx={{
+                    position: "absolute",
+                    top: 4,
+                    left: `${((45 + hoveredMonthIndex * 90 + 20) / 600) * 100}%`,
+                    transform: "translateX(-50%)",
+                    zIndex: 10,
+                    px: 1.5,
+                    py: 1,
+                    borderRadius: "10px",
+                    border: "1px solid #e2e8f0",
+                    bgcolor: "#ffffff",
+                    boxShadow: "0 10px 25px rgba(15, 23, 42, 0.14)",
+                    pointerEvents: "none",
+                    minWidth: 145,
+                  }}
+                >
+                  <Typography sx={{ fontSize: "11.5px", fontWeight: 700, color: "#0f172a", mb: 0.5 }}>
+                    {growthChart.months[hoveredMonthIndex]}
+                  </Typography>
+                  {showBusinesses && (
+                    <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 1.5, fontSize: "11.5px" }}>
+                      <Box sx={{ display: "flex", alignItems: "center", gap: 0.6 }}>
+                        <Box sx={{ width: 7, height: 7, borderRadius: "50%", bgcolor: "#2563eb" }} />
+                        <Typography sx={{ fontSize: "11.5px", color: "#64748b" }}>Businesses</Typography>
+                      </Box>
+                      <Typography sx={{ fontSize: "12px", fontWeight: 700, color: "#2563eb" }}>
+                        {growthChart.businesses[hoveredMonthIndex] || 0}
+                      </Typography>
+                    </Box>
+                  )}
+                  {showUsers && (
+                    <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 1.5, mt: 0.25 }}>
+                      <Box sx={{ display: "flex", alignItems: "center", gap: 0.6 }}>
+                        <Box sx={{ width: 7, height: 7, borderRadius: "50%", bgcolor: "#10b981" }} />
+                        <Typography sx={{ fontSize: "11.5px", color: "#64748b" }}>Users</Typography>
+                      </Box>
+                      <Typography sx={{ fontSize: "12px", fontWeight: 700, color: "#10b981" }}>
+                        {growthChart.users[hoveredMonthIndex] || 0}
+                      </Typography>
+                    </Box>
+                  )}
+                </Paper>
+              )}
+
               <svg width="100%" height="100%" viewBox="0 0 600 210" preserveAspectRatio="none">
                 <defs>
                   <linearGradient id="blueGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#2563eb" stopOpacity="0.9" />
-                    <stop offset="100%" stopColor="#93c5fd" stopOpacity="0.4" />
+                    <stop offset="0%" stopColor="#2563eb" stopOpacity="0.95" />
+                    <stop offset="100%" stopColor="#93c5fd" stopOpacity="0.45" />
                   </linearGradient>
                   <linearGradient id="greenGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#10b981" stopOpacity="0.9" />
-                    <stop offset="100%" stopColor="#a7f3d0" stopOpacity="0.4" />
+                    <stop offset="0%" stopColor="#10b981" stopOpacity="0.95" />
+                    <stop offset="100%" stopColor="#a7f3d0" stopOpacity="0.45" />
                   </linearGradient>
                 </defs>
 
@@ -597,7 +685,7 @@ const SystemUserDashboard = () => {
                     y1={y}
                     x2="580"
                     y2={y}
-                    stroke="#f1f5f9"
+                    stroke="rgba(148, 163, 184, 0.2)"
                     strokeDasharray="4 4"
                     strokeWidth="1"
                   />
@@ -608,6 +696,7 @@ const SystemUserDashboard = () => {
                   const x = 45 + idx * 90;
                   const bCount = growthChart.businesses[idx] || 0;
                   const uCount = growthChart.users[idx] || 0;
+                  const isHovered = hoveredMonthIndex === idx;
 
                   const bHeight = Math.max((bCount / maxChartValue) * 140, 6);
                   const uHeight = Math.max((uCount / maxChartValue) * 140, 6);
@@ -616,33 +705,84 @@ const SystemUserDashboard = () => {
                   const uY = 175 - uHeight;
 
                   return (
-                    <g key={idx}>
+                    <g
+                      key={idx}
+                      style={{ cursor: "pointer" }}
+                      onMouseEnter={() => setHoveredMonthIndex(idx)}
+                      onClick={() => navigate("/systermuser/businesses")}
+                    >
+                      {/* Hover column highlight & full-height hit area */}
+                      <rect
+                        x={x - 14}
+                        y="10"
+                        width="68"
+                        height="172"
+                        rx="8"
+                        fill={isHovered ? "rgba(37, 99, 235, 0.08)" : "transparent"}
+                      />
+
                       {/* Business bar */}
-                      <rect
-                        x={x}
-                        y={bY}
-                        width="18"
-                        height={bHeight}
-                        rx="4"
-                        fill="url(#blueGrad)"
-                      />
+                      {showBusinesses && (
+                        <>
+                          <rect
+                            x={showUsers ? x : x + 11}
+                            y={bY}
+                            width="18"
+                            height={bHeight}
+                            rx="4"
+                            fill="url(#blueGrad)"
+                            opacity={hoveredMonthIndex !== null && !isHovered ? 0.55 : 1}
+                          />
+                          {(bCount > 0 || isHovered) && (
+                            <text
+                              x={(showUsers ? x : x + 11) + 9}
+                              y={bY - 5}
+                              fontSize="10"
+                              fill="#2563eb"
+                              textAnchor="middle"
+                              fontWeight="700"
+                            >
+                              {bCount}
+                            </text>
+                          )}
+                        </>
+                      )}
+
                       {/* User bar */}
-                      <rect
-                        x={x + 22}
-                        y={uY}
-                        width="18"
-                        height={uHeight}
-                        rx="4"
-                        fill="url(#greenGrad)"
-                      />
+                      {showUsers && (
+                        <>
+                          <rect
+                            x={showBusinesses ? x + 22 : x + 11}
+                            y={uY}
+                            width="18"
+                            height={uHeight}
+                            rx="4"
+                            fill="url(#greenGrad)"
+                            opacity={hoveredMonthIndex !== null && !isHovered ? 0.55 : 1}
+                          />
+                          {(uCount > 0 || isHovered) && (
+                            <text
+                              x={(showBusinesses ? x + 22 : x + 11) + 9}
+                              y={uY - 5}
+                              fontSize="10"
+                              fill="#10b981"
+                              textAnchor="middle"
+                              fontWeight="700"
+                            >
+                              {uCount}
+                            </text>
+                          )}
+                        </>
+                      )}
+
                       {/* Month label */}
                       <text
                         x={x + 20}
                         y="198"
                         fontSize="11"
-                        fill="#64748b"
+                        fill={isHovered ? "#2563eb" : "#64748b"}
                         textAnchor="middle"
-                        fontWeight="500"
+                        fontWeight={isHovered ? "700" : "500"}
                       >
                         {m}
                       </text>
@@ -752,6 +892,7 @@ const SystemUserDashboard = () => {
             <Box sx={{ mt: 2.5 }}>
               <Divider sx={{ mb: 2 }} />
               <Box
+                className="dark-subcard"
                 sx={{
                   p: 1.75,
                   borderRadius: "12px",
