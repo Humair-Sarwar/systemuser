@@ -96,9 +96,6 @@ const systemUserTheme = createTheme({
         },
         listbox: {
           padding: '6px',
-          display: 'flex',
-          flexDirection: 'column',
-          gap: '2px',
           '& .MuiAutocomplete-option': {
             borderRadius: '8px',
             fontSize: '13px',
@@ -106,6 +103,10 @@ const systemUserTheme = createTheme({
             color: '#334155',
             padding: '8px 12px',
             minHeight: '36px',
+            marginBottom: '2px',
+            '&:last-child': {
+              marginBottom: 0,
+            },
             '&:hover': {
               backgroundColor: '#f1f5f9',
               color: '#0f172a',

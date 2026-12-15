@@ -46,6 +46,7 @@ import {
   toggleCountryStatusApi,
 } from "../../utils/apis/APIs";
 import { handleError, handleSuccess } from "../../toast";
+import CountryFormDialog from "../../components/CountryFormDialog";
 
 // Popular Currencies
 const COMMON_CURRENCIES = [
@@ -364,6 +365,11 @@ const Countries = () => {
                   fontWeight: 600,
                   fontSize: "12px",
                   borderRadius: "8px",
+                  ".admin-dark-mode &": {
+                    backgroundColor: "rgba(37, 99, 235, 0.16)",
+                    color: "#60a5fa",
+                    border: "1px solid rgba(59, 130, 246, 0.3)",
+                  },
                 }}
               />
             </Box>
@@ -700,289 +706,15 @@ const Countries = () => {
       </Paper>
 
       {/* CREATE / EDIT COUNTRY MODAL */}
-      <Dialog
+      <CountryFormDialog
         open={openModal}
-        onClose={() => !submitting && setOpenModal(false)}
-        maxWidth="sm"
-        fullWidth
-        PaperProps={{
-          sx: {
-            borderRadius: "20px",
-            boxShadow: "0 25px 60px -10px rgba(15, 23, 42, 0.2)",
-            p: 1,
-          },
+        onClose={() => setOpenModal(false)}
+        mode={modalMode}
+        initialCountry={selectedCountry}
+        onSuccess={(_, savedMode) => {
+          fetchCountries(savedMode === "create" ? 1 : currentPage, searchTerm);
         }}
-      >
-        <DialogTitle
-          sx={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            pb: 1,
-            pt: 2,
-            px: 3,
-          }}
-        >
-          <Typography sx={{ fontWeight: 700, fontSize: "18px", color: "#0f172a" }}>
-            {modalMode === "create" ? "Create Country" : "Edit Country"}
-          </Typography>
-
-          <IconButton
-            size="small"
-            onClick={() => setOpenModal(false)}
-            disabled={submitting}
-            sx={{ color: "#94a3b8" }}
-          >
-            <CloseRoundedIcon />
-          </IconButton>
-        </DialogTitle>
-
-        <DialogContent sx={{ px: 3, py: 2 }}>
-          <Box
-            sx={{
-              display: "grid",
-              gridTemplateColumns: { xs: "1fr", sm: "repeat(2, minmax(0, 1fr))" },
-              gap: 2.5,
-              width: "100%",
-              boxSizing: "border-box",
-            }}
-          >
-            {/* Country Name */}
-            <Box sx={{ minWidth: 0, width: "100%" }}>
-              <Typography sx={{ fontSize: "13px", fontWeight: 600, color: "#1e293b", mb: 0.5 }}>
-                Country Name
-              </Typography>
-              <TextField
-                fullWidth
-                size="small"
-                placeholder="Country Name"
-                value={formData.name}
-                onChange={(e) => {
-                  setFormData({ ...formData, name: e.target.value });
-                  if (formErrors.name) setFormErrors({ ...formErrors, name: null });
-                }}
-                error={Boolean(formErrors.name)}
-                helperText={formErrors.name}
-                sx={{
-                  "& .MuiOutlinedInput-root": {
-                    borderRadius: "10px",
-                    "& fieldset": { borderColor: formErrors.name ? "#ef4444" : "#cbd5e1" },
-                  },
-                }}
-              />
-            </Box>
-
-            {/* Nice Name */}
-            <Box sx={{ minWidth: 0, width: "100%" }}>
-              <Typography sx={{ fontSize: "13px", fontWeight: 600, color: "#1e293b", mb: 0.5 }}>
-                Nice Name
-              </Typography>
-              <TextField
-                fullWidth
-                size="small"
-                placeholder="Nice Name"
-                value={formData.nice_name}
-                onChange={(e) => setFormData({ ...formData, nice_name: e.target.value })}
-                sx={{
-                  "& .MuiOutlinedInput-root": {
-                    borderRadius: "10px",
-                    "& fieldset": { borderColor: "#cbd5e1" },
-                  },
-                }}
-              />
-            </Box>
-
-            {/* ISO3 */}
-            <Box sx={{ minWidth: 0, width: "100%" }}>
-              <Typography sx={{ fontSize: "13px", fontWeight: 600, color: "#1e293b", mb: 0.5 }}>
-                ISO3
-              </Typography>
-              <TextField
-                fullWidth
-                size="small"
-                placeholder="ISO3"
-                value={formData.iso3}
-                onChange={(e) => {
-                  setFormData({ ...formData, iso3: e.target.value });
-                  if (formErrors.iso3) setFormErrors({ ...formErrors, iso3: null });
-                }}
-                error={Boolean(formErrors.iso3)}
-                helperText={formErrors.iso3}
-                sx={{
-                  "& .MuiOutlinedInput-root": {
-                    borderRadius: "10px",
-                    "& fieldset": { borderColor: formErrors.iso3 ? "#ef4444" : "#cbd5e1" },
-                  },
-                }}
-              />
-            </Box>
-
-            {/* ISO */}
-            <Box sx={{ minWidth: 0, width: "100%" }}>
-              <Typography sx={{ fontSize: "13px", fontWeight: 600, color: "#1e293b", mb: 0.5 }}>
-                ISO
-              </Typography>
-              <TextField
-                fullWidth
-                size="small"
-                placeholder="ISO"
-                value={formData.iso}
-                onChange={(e) => {
-                  setFormData({ ...formData, iso: e.target.value });
-                  if (formErrors.iso) setFormErrors({ ...formErrors, iso: null });
-                }}
-                error={Boolean(formErrors.iso)}
-                helperText={formErrors.iso}
-                sx={{
-                  "& .MuiOutlinedInput-root": {
-                    borderRadius: "10px",
-                    "& fieldset": { borderColor: formErrors.iso ? "#ef4444" : "#cbd5e1" },
-                  },
-                }}
-              />
-            </Box>
-
-            {/* Phone Code */}
-            <Box sx={{ minWidth: 0, width: "100%" }}>
-              <Typography sx={{ fontSize: "13px", fontWeight: 600, color: "#1e293b", mb: 0.5 }}>
-                Phone Code
-              </Typography>
-              <TextField
-                fullWidth
-                size="small"
-                placeholder="Phone Code"
-                value={formData.phone_code}
-                onChange={(e) => {
-                  setFormData({ ...formData, phone_code: e.target.value });
-                  if (formErrors.phone_code) setFormErrors({ ...formErrors, phone_code: null });
-                }}
-                error={Boolean(formErrors.phone_code)}
-                helperText={formErrors.phone_code}
-                sx={{
-                  "& .MuiOutlinedInput-root": {
-                    borderRadius: "10px",
-                    "& fieldset": { borderColor: formErrors.phone_code ? "#ef4444" : "#cbd5e1" },
-                  },
-                }}
-              />
-            </Box>
-
-            {/* Num Code */}
-            <Box sx={{ minWidth: 0, width: "100%" }}>
-              <Typography sx={{ fontSize: "13px", fontWeight: 600, color: "#1e293b", mb: 0.5 }}>
-                Num Code
-              </Typography>
-              <TextField
-                fullWidth
-                size="small"
-                placeholder="Num Code"
-                value={formData.num_code}
-                onChange={(e) => {
-                  setFormData({ ...formData, num_code: e.target.value });
-                  if (formErrors.num_code) setFormErrors({ ...formErrors, num_code: null });
-                }}
-                error={Boolean(formErrors.num_code)}
-                helperText={formErrors.num_code}
-                sx={{
-                  "& .MuiOutlinedInput-root": {
-                    borderRadius: "10px",
-                    "& fieldset": { borderColor: formErrors.num_code ? "#ef4444" : "#cbd5e1" },
-                  },
-                }}
-              />
-            </Box>
-
-            {/* Default Currency */}
-            <Box sx={{ minWidth: 0, width: "100%" }}>
-              <Typography sx={{ fontSize: "13px", fontWeight: 600, color: "#1e293b", mb: 0.5 }}>
-                Default Currency
-              </Typography>
-              <TextField
-                select
-                fullWidth
-                size="small"
-                value={formData.currency}
-                onChange={(e) => setFormData({ ...formData, currency: e.target.value })}
-                helperText="A new business of this country starts with it; a business can change its own."
-                sx={{
-                  "& .MuiOutlinedInput-root": {
-                    borderRadius: "10px",
-                    "& fieldset": { borderColor: "#cbd5e1" },
-                  },
-                  "& .MuiFormHelperText-root": {
-                    fontSize: "11px",
-                    color: "#64748b",
-                    lineHeight: 1.3,
-                    mt: 0.5,
-                  },
-                }}
-              >
-                {COMMON_CURRENCIES.map((curr) => (
-                  <MenuItem key={curr} value={curr}>
-                    {curr}
-                  </MenuItem>
-                ))}
-              </TextField>
-            </Box>
-
-            {/* Time Zone */}
-            <Box sx={{ minWidth: 0, width: "100%" }}>
-              <Typography sx={{ fontSize: "13px", fontWeight: 600, color: "#1e293b", mb: 0.5 }}>
-                Time Zone
-              </Typography>
-              <TextField
-                select
-                fullWidth
-                size="small"
-                value={formData.time_zone}
-                onChange={(e) => setFormData({ ...formData, time_zone: e.target.value })}
-                helperText="The zone its receipts and e-mails show dates in."
-                sx={{
-                  "& .MuiOutlinedInput-root": {
-                    borderRadius: "10px",
-                    "& fieldset": { borderColor: "#cbd5e1" },
-                  },
-                  "& .MuiFormHelperText-root": {
-                    fontSize: "11px",
-                    color: "#64748b",
-                    lineHeight: 1.3,
-                    mt: 0.5,
-                  },
-                }}
-              >
-                {COMMON_TIME_ZONES.map((tz) => (
-                  <MenuItem key={tz} value={tz}>
-                    {tz}
-                  </MenuItem>
-                ))}
-              </TextField>
-            </Box>
-          </Box>
-        </DialogContent>
-
-        <DialogActions sx={{ px: 3, pb: 3, pt: 1, justifyContent: "flex-start" }}>
-          <Button
-            variant="contained"
-            startIcon={<SaveRoundedIcon />}
-            onClick={handleSaveCountry}
-            disabled={submitting}
-            sx={{
-              backgroundColor: "#2563eb",
-              color: "#ffffff",
-              fontWeight: 600,
-              fontSize: "13.5px",
-              textTransform: "none",
-              borderRadius: "10px",
-              px: 3,
-              py: 0.9,
-              boxShadow: "0 4px 12px rgba(37, 99, 235, 0.25)",
-              "&:hover": { backgroundColor: "#1d4ed8" },
-            }}
-          >
-            {submitting ? "Saving..." : "Save"}
-          </Button>
-        </DialogActions>
-      </Dialog>
+      />
 
       {/* DELETE CONFIRMATION DIALOG */}
       <Dialog

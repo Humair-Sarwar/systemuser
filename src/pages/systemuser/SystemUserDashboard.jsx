@@ -147,7 +147,7 @@ const SystemUserDashboard = () => {
           >
             System User Dashboard
           </Typography>
-          <Typography sx={{ color: "#64748b", fontSize: "13.5px", mt: 0.5 }}>
+          <Typography sx={{ color: "#64748b", fontSize: "13.5px", mt: 0.5, ".admin-dark-mode &": { color: "#94a3b8 !important" } }}>
             Centralized platform oversight, multi-tenant schemas & real-time analytics.
           </Typography>
         </Box>
@@ -163,7 +163,7 @@ const SystemUserDashboard = () => {
                 "&:hover": { backgroundColor: "#f8fafc" },
               }}
             >
-              <RefreshRoundedIcon fontSize="small" sx={{ color: "#475569" }} />
+              <RefreshRoundedIcon fontSize="small" sx={{ color: "#475569", ".admin-dark-mode &": { color: "#e2e8f0" } }} />
             </IconButton>
           </Tooltip>
           <Chip
@@ -205,7 +205,7 @@ const SystemUserDashboard = () => {
           >
             <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
               <Box>
-                <Typography sx={{ color: "#64748b", fontSize: "12.5px", fontWeight: 600 }}>
+                <Typography sx={{ color: "#64748b", fontSize: "12.5px", fontWeight: 600, ".admin-dark-mode &": { color: "#94a3b8 !important" } }}>
                   Active Stores / Businesses
                 </Typography>
                 {loading ? (
@@ -215,7 +215,7 @@ const SystemUserDashboard = () => {
                     {counts.active_businesses}
                   </Typography>
                 )}
-                <Typography sx={{ color: "#16a34a", fontSize: "11.5px", fontWeight: 600, mt: 0.5 }}>
+                <Typography sx={{ color: "#16a34a", fontSize: "11.5px", fontWeight: 600, mt: 0.5, ".admin-dark-mode &": { color: "#4ade80 !important" } }}>
                   {counts.total_businesses} total created
                 </Typography>
               </Box>
@@ -229,6 +229,11 @@ const SystemUserDashboard = () => {
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
+                  ".admin-dark-mode &": {
+                    backgroundColor: "rgba(37, 99, 235, 0.16)",
+                    color: "#60a5fa",
+                    border: "1px solid rgba(59, 130, 246, 0.28)",
+                  },
                 }}
               >
                 <StorefrontRoundedIcon />
@@ -258,7 +263,7 @@ const SystemUserDashboard = () => {
           >
             <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
               <Box>
-                <Typography sx={{ color: "#64748b", fontSize: "12.5px", fontWeight: 600 }}>
+                <Typography sx={{ color: "#64748b", fontSize: "12.5px", fontWeight: 600, ".admin-dark-mode &": { color: "#94a3b8 !important" } }}>
                   Registered Users
                 </Typography>
                 {loading ? (
@@ -268,7 +273,7 @@ const SystemUserDashboard = () => {
                     {counts.total_users}
                   </Typography>
                 )}
-                <Typography sx={{ color: "#0284c7", fontSize: "11.5px", fontWeight: 600, mt: 0.5 }}>
+                <Typography sx={{ color: "#0284c7", fontSize: "11.5px", fontWeight: 600, mt: 0.5, ".admin-dark-mode &": { color: "#38bdf8 !important" } }}>
                   {counts.vendor_owners} Vendors · {counts.website_users} Website
                 </Typography>
               </Box>
@@ -282,6 +287,11 @@ const SystemUserDashboard = () => {
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
+                  ".admin-dark-mode &": {
+                    backgroundColor: "rgba(22, 163, 74, 0.16)",
+                    color: "#4ade80",
+                    border: "1px solid rgba(34, 197, 94, 0.28)",
+                  },
                 }}
               >
                 <PeopleAltOutlinedIcon />
@@ -311,7 +321,7 @@ const SystemUserDashboard = () => {
           >
             <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
               <Box>
-                <Typography sx={{ color: "#64748b", fontSize: "12.5px", fontWeight: 600 }}>
+                <Typography sx={{ color: "#64748b", fontSize: "12.5px", fontWeight: 600, ".admin-dark-mode &": { color: "#94a3b8 !important" } }}>
                   Multi-Tenant Schemas
                 </Typography>
                 {loading ? (
@@ -321,7 +331,7 @@ const SystemUserDashboard = () => {
                     {counts.total_schemas}
                   </Typography>
                 )}
-                <Typography sx={{ color: "#7c3aed", fontSize: "11.5px", fontWeight: 600, mt: 0.5 }}>
+                <Typography sx={{ color: "#7c3aed", fontSize: "11.5px", fontWeight: 600, mt: 0.5, ".admin-dark-mode &": { color: "#a78bfa !important" } }}>
                   PostgreSQL Isolated Schemas
                 </Typography>
               </Box>
@@ -335,6 +345,11 @@ const SystemUserDashboard = () => {
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
+                  ".admin-dark-mode &": {
+                    backgroundColor: "rgba(124, 58, 237, 0.16)",
+                    color: "#a78bfa",
+                    border: "1px solid rgba(139, 92, 246, 0.28)",
+                  },
                 }}
               >
                 <DnsOutlinedIcon />
@@ -356,7 +371,7 @@ const SystemUserDashboard = () => {
           >
             <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
               <Box>
-                <Typography sx={{ color: "#64748b", fontSize: "12.5px", fontWeight: 600 }}>
+                <Typography sx={{ color: "#64748b", fontSize: "12.5px", fontWeight: 600, ".admin-dark-mode &": { color: "#94a3b8 !important" } }}>
                   System Health
                 </Typography>
                 {loading ? (
@@ -366,7 +381,17 @@ const SystemUserDashboard = () => {
                     100% OK
                   </Typography>
                 )}
-                <Typography sx={{ color: counts.blocked_businesses > 0 ? "#dc2626" : "#16a34a", fontSize: "11.5px", fontWeight: 600, mt: 0.5 }}>
+                <Typography
+                  sx={{
+                    color: counts.blocked_businesses > 0 ? "#dc2626" : "#16a34a",
+                    fontSize: "11.5px",
+                    fontWeight: 600,
+                    mt: 0.5,
+                    ".admin-dark-mode &": {
+                      color: counts.blocked_businesses > 0 ? "#f87171 !important" : "#4ade80 !important",
+                    },
+                  }}
+                >
                   {counts.blocked_businesses} Blocked · {counts.deleted_businesses} Trashed
                 </Typography>
               </Box>
@@ -380,6 +405,11 @@ const SystemUserDashboard = () => {
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
+                  ".admin-dark-mode &": {
+                    backgroundColor: "rgba(217, 119, 6, 0.16)",
+                    color: "#fbbf24",
+                    border: "1px solid rgba(245, 158, 11, 0.28)",
+                  },
                 }}
               >
                 <CheckCircleOutlineOutlinedIcon />
@@ -813,7 +843,7 @@ const SystemUserDashboard = () => {
               <Typography sx={{ fontSize: "16px", fontWeight: 700, color: "#0f172a", mb: 0.5 }}>
                 Package Subscriptions
               </Typography>
-              <Typography sx={{ fontSize: "12.5px", color: "#64748b", mb: 2.5 }}>
+              <Typography sx={{ fontSize: "12.5px", color: "#64748b", mb: 2.5, ".admin-dark-mode &": { color: "#94a3b8 !important" } }}>
                 Distribution by business tier level
               </Typography>
 
@@ -844,7 +874,7 @@ const SystemUserDashboard = () => {
                 {/* Standard */}
                 <Box>
                   <Box sx={{ display: "flex", justifyContent: "space-between", mb: 0.75 }}>
-                    <Typography sx={{ fontSize: "13px", fontWeight: 600, color: "#2563eb" }}>
+                    <Typography sx={{ fontSize: "13px", fontWeight: 600, color: "#2563eb", ".admin-dark-mode &": { color: "#60a5fa !important" } }}>
                       Standard Tier
                     </Typography>
                     <Typography sx={{ fontSize: "13px", fontWeight: 700, color: "#0f172a" }}>
@@ -903,7 +933,7 @@ const SystemUserDashboard = () => {
                 <Typography sx={{ fontSize: "12.5px", fontWeight: 600, color: "#334155" }}>
                   Multi-Tenant Schema Isolation
                 </Typography>
-                <Typography sx={{ fontSize: "11.5px", color: "#64748b", mt: 0.5 }}>
+                <Typography sx={{ fontSize: "11.5px", color: "#64748b", mt: 0.5, ".admin-dark-mode &": { color: "#94a3b8 !important" } }}>
                   Each vendor store is partitioned cleanly under their assigned schema in PostgreSQL.
                 </Typography>
               </Box>
@@ -930,7 +960,7 @@ const SystemUserDashboard = () => {
                 <Typography sx={{ fontSize: "16px", fontWeight: 700, color: "#0f172a" }}>
                   Recent Businesses
                 </Typography>
-                <Typography sx={{ fontSize: "12.5px", color: "#64748b" }}>
+                <Typography sx={{ fontSize: "12.5px", color: "#64748b", ".admin-dark-mode &": { color: "#94a3b8 !important" } }}>
                   Recently registered storefronts and schemas
                 </Typography>
               </Box>
@@ -973,7 +1003,7 @@ const SystemUserDashboard = () => {
                           <Typography sx={{ fontSize: "13px", fontWeight: 600, color: "#0f172a" }}>
                             {b.name}
                           </Typography>
-                          <Typography sx={{ fontSize: "11px", color: "#64748b" }}>
+                          <Typography sx={{ fontSize: "11px", color: "#64748b", ".admin-dark-mode &": { color: "#94a3b8 !important" } }}>
                             {b.branch_name || "Main Branch"}
                           </Typography>
                         </TableCell>
@@ -981,7 +1011,7 @@ const SystemUserDashboard = () => {
                           <Typography sx={{ fontSize: "12.5px", color: "#334155", fontWeight: 500 }}>
                             {b.owner_name}
                           </Typography>
-                          <Typography sx={{ fontSize: "11px", color: "#64748b" }}>
+                          <Typography sx={{ fontSize: "11px", color: "#64748b", ".admin-dark-mode &": { color: "#94a3b8 !important" } }}>
                             {b.owner_email}
                           </Typography>
                         </TableCell>
@@ -994,6 +1024,11 @@ const SystemUserDashboard = () => {
                               fontFamily: "monospace",
                               backgroundColor: "#f1f5f9",
                               color: "#0f172a",
+                              ".admin-dark-mode &": {
+                                backgroundColor: "#1e293b",
+                                color: "#cbd5e1",
+                                border: "1px solid #334155",
+                              },
                             }}
                           />
                         </TableCell>
@@ -1016,6 +1051,21 @@ const SystemUserDashboard = () => {
                                   : b.package_level === "Standard"
                                   ? "#2563eb"
                                   : "#475569",
+                              ".admin-dark-mode &": {
+                                backgroundColor:
+                                  b.package_level === "Premium"
+                                    ? "rgba(124, 58, 237, 0.18)"
+                                    : b.package_level === "Standard"
+                                    ? "rgba(37, 99, 235, 0.18)"
+                                    : "#1e293b",
+                                color:
+                                  b.package_level === "Premium"
+                                    ? "#a78bfa"
+                                    : b.package_level === "Standard"
+                                    ? "#60a5fa"
+                                    : "#cbd5e1",
+                                border: "1px solid rgba(148, 163, 184, 0.2)",
+                              },
                             }}
                           />
                         </TableCell>
@@ -1029,6 +1079,11 @@ const SystemUserDashboard = () => {
                               textTransform: "capitalize",
                               backgroundColor: b.status === "active" ? "#f0fdf4" : "#fef2f2",
                               color: b.status === "active" ? "#16a34a" : "#dc2626",
+                              ".admin-dark-mode &": {
+                                backgroundColor: b.status === "active" ? "rgba(22, 163, 74, 0.18)" : "rgba(220, 38, 38, 0.18)",
+                                color: b.status === "active" ? "#4ade80" : "#f87171",
+                                border: b.status === "active" ? "1px solid rgba(34, 197, 94, 0.28)" : "1px solid rgba(239, 68, 68, 0.28)",
+                              },
                             }}
                           />
                         </TableCell>
@@ -1063,7 +1118,7 @@ const SystemUserDashboard = () => {
                 <Typography sx={{ fontSize: "16px", fontWeight: 700, color: "#0f172a" }}>
                   Recent Users
                 </Typography>
-                <Typography sx={{ fontSize: "12.5px", color: "#64748b" }}>
+                <Typography sx={{ fontSize: "12.5px", color: "#64748b", ".admin-dark-mode &": { color: "#94a3b8 !important" } }}>
                   Latest vendors & customers
                 </Typography>
               </Box>
@@ -1100,7 +1155,7 @@ const SystemUserDashboard = () => {
                           <Typography sx={{ fontSize: "13px", fontWeight: 600, color: "#0f172a" }}>
                             {u.name || "User"}
                           </Typography>
-                          <Typography sx={{ fontSize: "11px", color: "#64748b" }}>
+                          <Typography sx={{ fontSize: "11px", color: "#64748b", ".admin-dark-mode &": { color: "#94a3b8 !important" } }}>
                             {u.email}
                           </Typography>
                         </TableCell>
@@ -1113,6 +1168,11 @@ const SystemUserDashboard = () => {
                               fontWeight: 600,
                               backgroundColor: u.user_type === 2 ? "#eff6ff" : "#f1f5f9",
                               color: u.user_type === 2 ? "#2563eb" : "#475569",
+                              ".admin-dark-mode &": {
+                                backgroundColor: u.user_type === 2 ? "rgba(37, 99, 235, 0.18)" : "#1e293b",
+                                color: u.user_type === 2 ? "#60a5fa" : "#cbd5e1",
+                                border: "1px solid rgba(148, 163, 184, 0.2)",
+                              },
                             }}
                           />
                         </TableCell>
@@ -1125,6 +1185,11 @@ const SystemUserDashboard = () => {
                               fontWeight: 600,
                               backgroundColor: u.status ? "#f0fdf4" : "#fef2f2",
                               color: u.status ? "#16a34a" : "#dc2626",
+                              ".admin-dark-mode &": {
+                                backgroundColor: u.status ? "rgba(22, 163, 74, 0.18)" : "rgba(220, 38, 38, 0.18)",
+                                color: u.status ? "#4ade80" : "#f87171",
+                                border: u.status ? "1px solid rgba(34, 197, 94, 0.28)" : "1px solid rgba(239, 68, 68, 0.28)",
+                              },
                             }}
                           />
                         </TableCell>

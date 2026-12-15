@@ -389,6 +389,11 @@ const Users = () => {
                 backgroundColor: activeTab === "business_owners" ? "#2563eb" : "#f1f5f9",
                 color: activeTab === "business_owners" ? "#ffffff" : "#64748b",
                 borderRadius: "6px",
+                ".admin-dark-mode &": activeTab !== "business_owners" ? {
+                  backgroundColor: "#1e293b",
+                  color: "#cbd5e1",
+                  border: "1px solid #334155",
+                } : undefined,
               }}
             />
           </Box>
@@ -436,6 +441,11 @@ const Users = () => {
                 backgroundColor: activeTab === "website_users" ? "#ef4444" : "#f1f5f9",
                 color: activeTab === "website_users" ? "#ffffff" : "#64748b",
                 borderRadius: "6px",
+                ".admin-dark-mode &": activeTab !== "website_users" ? {
+                  backgroundColor: "#1e293b",
+                  color: "#cbd5e1",
+                  border: "1px solid #334155",
+                } : undefined,
               }}
             />
           </Box>
@@ -690,6 +700,10 @@ const Users = () => {
                               border: isBusinessOwner ? "1.5px solid #3b82f6" : "1.5px solid #ef4444",
                               color: isBusinessOwner ? "#1d4ed8" : "#dc2626",
                               backgroundColor: isBusinessOwner ? "#eff6ff" : "#fef2f2",
+                              ".admin-dark-mode &": {
+                                backgroundColor: isBusinessOwner ? "rgba(37, 99, 235, 0.16)" : "rgba(239, 68, 68, 0.16)",
+                                color: isBusinessOwner ? "#60a5fa" : "#f87171",
+                              },
                               fontWeight: 700,
                               fontSize: "13px",
                               display: "flex",
@@ -705,11 +719,11 @@ const Users = () => {
                             <Typography sx={{ fontWeight: 600, fontSize: "14px", color: "#0f172a", lineHeight: 1.3 }}>
                               {user.first_name} {user.last_name}
                             </Typography>
-                            <Typography sx={{ fontSize: "12px", color: "#64748b", mt: 0.2, wordBreak: "break-all" }}>
+                            <Typography sx={{ fontSize: "12px", color: "#64748b", mt: 0.2, wordBreak: "break-all", ".admin-dark-mode &": { color: "#94a3b8 !important" } }}>
                               {user.email}
                             </Typography>
                             {user.phone && (
-                              <Typography sx={{ fontSize: "11.5px", color: "#94a3b8", mt: 0.1 }}>
+                              <Typography sx={{ fontSize: "11.5px", color: "#94a3b8", mt: 0.1, ".admin-dark-mode &": { color: "#94a3b8 !important" } }}>
                                 {user.phone}
                               </Typography>
                             )}
@@ -721,7 +735,7 @@ const Users = () => {
                       <TableCell sx={{ py: 2 }}>
                         {isBusinessOwner ? (
                           <Chip
-                            icon={<StorefrontOutlinedIcon sx={{ fontSize: "15px !important", color: "#2563eb !important" }} />}
+                            icon={<StorefrontOutlinedIcon sx={{ fontSize: "15px !important", color: "#2563eb !important", ".admin-dark-mode &": { color: "#60a5fa !important" } }} />}
                             label="Business owner"
                             size="small"
                             sx={{
@@ -733,11 +747,16 @@ const Users = () => {
                               border: "1px solid #bfdbfe",
                               py: 0.5,
                               px: 0.5,
+                              ".admin-dark-mode &": {
+                                backgroundColor: "rgba(37, 99, 235, 0.16)",
+                                color: "#60a5fa",
+                                borderColor: "rgba(59, 130, 246, 0.35)",
+                              },
                             }}
                           />
                         ) : (
                           <Chip
-                            icon={<LanguageOutlinedIcon sx={{ fontSize: "15px !important", color: "#ef4444 !important" }} />}
+                            icon={<LanguageOutlinedIcon sx={{ fontSize: "15px !important", color: "#ef4444 !important", ".admin-dark-mode &": { color: "#f87171 !important" } }} />}
                             label="Website user"
                             size="small"
                             sx={{
@@ -749,6 +768,11 @@ const Users = () => {
                               border: "1px solid #fecaca",
                               py: 0.5,
                               px: 0.5,
+                              ".admin-dark-mode &": {
+                                backgroundColor: "rgba(239, 68, 68, 0.16)",
+                                color: "#f87171",
+                                borderColor: "rgba(239, 68, 68, 0.35)",
+                              },
                             }}
                           />
                         )}
@@ -966,6 +990,10 @@ const Users = () => {
                 display: "flex",
                 justifyContent: "space-between",
                 alignItems: "center",
+                ".admin-dark-mode &": {
+                  backgroundColor: "#0f172a",
+                  borderBottomColor: "#1e293b",
+                },
               }}
             >
               <Typography sx={{ fontWeight: 700, fontSize: "17px", color: "#0f172a" }}>
@@ -999,6 +1027,10 @@ const Users = () => {
                     border: selectedUser.user_type === 2 ? "2px solid #2563eb" : "2px solid #ef4444",
                     color: selectedUser.user_type === 2 ? "#1d4ed8" : "#dc2626",
                     backgroundColor: selectedUser.user_type === 2 ? "#eff6ff" : "#fef2f2",
+                    ".admin-dark-mode &": {
+                      backgroundColor: selectedUser.user_type === 2 ? "rgba(37, 99, 235, 0.16)" : "rgba(239, 68, 68, 0.16)",
+                      color: selectedUser.user_type === 2 ? "#60a5fa" : "#f87171",
+                    },
                     fontWeight: 700,
                     fontSize: "18px",
                     display: "flex",
@@ -1023,6 +1055,11 @@ const Users = () => {
                       backgroundColor: selectedUser.user_type === 2 ? "#eff6ff" : "#fef2f2",
                       color: selectedUser.user_type === 2 ? "#2563eb" : "#ef4444",
                       borderRadius: "6px",
+                      ".admin-dark-mode &": {
+                        backgroundColor: selectedUser.user_type === 2 ? "rgba(37, 99, 235, 0.16)" : "rgba(239, 68, 68, 0.16)",
+                        color: selectedUser.user_type === 2 ? "#60a5fa" : "#f87171",
+                        border: selectedUser.user_type === 2 ? "1px solid rgba(59, 130, 246, 0.35)" : "1px solid rgba(239, 68, 68, 0.35)",
+                      },
                     }}
                   />
                 </Box>
@@ -1142,6 +1179,10 @@ const Users = () => {
                 borderTop: "1px solid #e2e8f0",
                 display: "flex",
                 justifyContent: "flex-end",
+                ".admin-dark-mode &": {
+                  backgroundColor: "#0f172a",
+                  borderTopColor: "#1e293b",
+                },
               }}
             >
               <Button
@@ -1154,6 +1195,11 @@ const Users = () => {
                   color: "#475569",
                   fontWeight: 600,
                   px: 3,
+                  ".admin-dark-mode &": {
+                    borderColor: "#334155",
+                    color: "#e2e8f0",
+                    "&:hover": { borderColor: "#475569", backgroundColor: "#1e293b" },
+                  },
                 }}
               >
                 Close

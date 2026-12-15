@@ -111,7 +111,17 @@ const PhoneDialPicker = React.memo(function PhoneDialPicker({
           },
         }}
       >
-        <Box sx={{ p: 1.25, borderBottom: "1px solid #f1f5f9", backgroundColor: "#fff" }}>
+        <Box
+          sx={{
+            p: 1.25,
+            borderBottom: "1px solid #f1f5f9",
+            backgroundColor: "#fff",
+            ".admin-dark-mode &": {
+              backgroundColor: "#0f172a",
+              borderBottomColor: "#1e293b",
+            },
+          }}
+        >
           <TextField
             autoFocus
             fullWidth
@@ -159,6 +169,12 @@ const PhoneDialPicker = React.memo(function PhoneDialPicker({
                     "&:hover": {
                       backgroundColor: isSelected ? "#dbeafe" : "#f8fafc",
                     },
+                    ".admin-dark-mode &": {
+                      backgroundColor: isSelected ? "rgba(37, 99, 235, 0.22)" : "transparent",
+                      "&:hover": {
+                        backgroundColor: isSelected ? "rgba(37, 99, 235, 0.30)" : "#1e293b",
+                      },
+                    },
                   }}
                 >
                   <Box sx={{ display: "flex", alignItems: "center", gap: 1.2, minWidth: 0 }}>
@@ -169,6 +185,9 @@ const PhoneDialPicker = React.memo(function PhoneDialPicker({
                         fontSize: "13px",
                         fontWeight: isSelected ? 600 : 500,
                         color: "#1e293b",
+                        ".admin-dark-mode &": {
+                          color: "#e2e8f0",
+                        },
                       }}
                     >
                       {country.name}
@@ -180,6 +199,9 @@ const PhoneDialPicker = React.memo(function PhoneDialPicker({
                       fontWeight: 600,
                       color: isSelected ? "#2563eb" : "#64748b",
                       flexShrink: 0,
+                      ".admin-dark-mode &": {
+                        color: isSelected ? "#60a5fa" : "#94a3b8",
+                      },
                     }}
                   >
                     {country.dialCode}

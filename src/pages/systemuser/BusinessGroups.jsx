@@ -55,6 +55,7 @@ import {
   deleteSystemBusinessGroupApi,
 } from "../../utils/apis/APIs";
 import { handleError, handleSuccess } from "../../toast";
+import BusinessGroupFormDrawer from "../../components/BusinessGroupFormDrawer";
 
 // Modern refined styling for inputs matching Businesses.jsx
 const modernInputStyles = {
@@ -466,6 +467,11 @@ export default function BusinessGroups() {
                 backgroundColor: activeTab === "all" ? "#2563eb" : "#f1f5f9",
                 color: activeTab === "all" ? "#ffffff" : "#64748b",
                 borderRadius: "6px",
+                ".admin-dark-mode &": activeTab !== "all" ? {
+                  backgroundColor: "#1e293b",
+                  color: "#cbd5e1",
+                  border: "1px solid #334155",
+                } : undefined,
               }}
             />
           </Box>
@@ -504,6 +510,11 @@ export default function BusinessGroups() {
                 backgroundColor: activeTab === "active" ? "#16a34a" : "#f1f5f9",
                 color: activeTab === "active" ? "#ffffff" : "#64748b",
                 borderRadius: "6px",
+                ".admin-dark-mode &": activeTab !== "active" ? {
+                  backgroundColor: "#1e293b",
+                  color: "#cbd5e1",
+                  border: "1px solid #334155",
+                } : undefined,
               }}
             />
           </Box>
@@ -542,6 +553,11 @@ export default function BusinessGroups() {
                 backgroundColor: activeTab === "inactive" ? "#64748b" : "#f1f5f9",
                 color: activeTab === "inactive" ? "#ffffff" : "#64748b",
                 borderRadius: "6px",
+                ".admin-dark-mode &": activeTab !== "inactive" ? {
+                  backgroundColor: "#1e293b",
+                  color: "#cbd5e1",
+                  border: "1px solid #334155",
+                } : undefined,
               }}
             />
           </Box>
@@ -580,6 +596,11 @@ export default function BusinessGroups() {
                 backgroundColor: activeTab === "without_businesses" ? "#d97706" : "#f1f5f9",
                 color: activeTab === "without_businesses" ? "#ffffff" : "#64748b",
                 borderRadius: "6px",
+                ".admin-dark-mode &": activeTab !== "without_businesses" ? {
+                  backgroundColor: "#1e293b",
+                  color: "#cbd5e1",
+                  border: "1px solid #334155",
+                } : undefined,
               }}
             />
           </Box>
@@ -794,6 +815,11 @@ export default function BusinessGroups() {
                             backgroundColor: group.status === "active" ? "#dcfce7" : "#f1f5f9",
                             color: group.status === "active" ? "#15803d" : "#64748b",
                             borderRadius: "16px",
+                            ".admin-dark-mode &": {
+                              backgroundColor: group.status === "active" ? "rgba(22, 163, 74, 0.18)" : "#1e293b",
+                              color: group.status === "active" ? "#4ade80" : "#cbd5e1",
+                              border: group.status === "active" ? "1px solid rgba(34, 197, 94, 0.3)" : "1px solid #334155",
+                            },
                           }}
                         />
                       </TableCell>
@@ -889,13 +915,17 @@ export default function BusinessGroups() {
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "space-between",
+                ".admin-dark-mode &": {
+                  backgroundColor: "#0f172a",
+                  borderBottomColor: "#1e293b",
+                },
               }}
             >
               <Box>
                 <Typography sx={{ fontWeight: 700, fontSize: "18px", color: "#0f172a" }}>
                   Group Details
                 </Typography>
-                <Typography sx={{ fontSize: "12.5px", color: "#64748b" }}>
+                <Typography sx={{ fontSize: "12.5px", color: "#64748b", ".admin-dark-mode &": { color: "#94a3b8 !important" } }}>
                   Overview of assigned businesses, owners, and group settings.
                 </Typography>
               </Box>
@@ -923,10 +953,28 @@ export default function BusinessGroups() {
                         backgroundColor: selectedGroup.status === "active" ? "#dcfce7" : "#f1f5f9",
                         color: selectedGroup.status === "active" ? "#15803d" : "#64748b",
                         borderRadius: "16px",
+                        ".admin-dark-mode &": {
+                          backgroundColor:
+                            selectedGroup.status === "active"
+                              ? "rgba(34, 197, 94, 0.16)"
+                              : "rgba(148, 163, 184, 0.16)",
+                          color: selectedGroup.status === "active" ? "#4ade80" : "#94a3b8",
+                          border:
+                            selectedGroup.status === "active"
+                              ? "1px solid rgba(34, 197, 94, 0.35)"
+                              : "1px solid rgba(148, 163, 184, 0.25)",
+                        },
                       }}
                     />
                   </Box>
-                  <Typography sx={{ fontSize: "13px", color: "#64748b", mb: 2 }}>
+                  <Typography
+                    sx={{
+                      fontSize: "13px",
+                      color: "#64748b",
+                      mb: 2,
+                      ".admin-dark-mode &": { color: "#94a3b8" },
+                    }}
+                  >
                     Created: {selectedGroup.created_formatted}
                   </Typography>
 
@@ -949,6 +997,9 @@ export default function BusinessGroups() {
                         color: "#0f172a",
                         bgcolor: "#f8fafc",
                         borderColor: "#e2e8f0",
+                        darkColor: "#f8fafc",
+                        darkBgcolor: "#161d2f",
+                        darkBorderColor: "#263148",
                       },
                       {
                         label: "Active",
@@ -956,6 +1007,9 @@ export default function BusinessGroups() {
                         color: "#16a34a",
                         bgcolor: "#f0fdf4",
                         borderColor: "#bbf7d0",
+                        darkColor: "#4ade80",
+                        darkBgcolor: "rgba(34, 197, 94, 0.12)",
+                        darkBorderColor: "rgba(34, 197, 94, 0.3)",
                       },
                       {
                         label: "Blocked",
@@ -963,6 +1017,9 @@ export default function BusinessGroups() {
                         color: "#ef4444",
                         bgcolor: "#fef2f2",
                         borderColor: "#fecaca",
+                        darkColor: "#f87171",
+                        darkBgcolor: "rgba(239, 68, 68, 0.12)",
+                        darkBorderColor: "rgba(239, 68, 68, 0.3)",
                       },
                       {
                         label: "Owners",
@@ -970,6 +1027,9 @@ export default function BusinessGroups() {
                         color: "#0f172a",
                         bgcolor: "#f8fafc",
                         borderColor: "#e2e8f0",
+                        darkColor: "#f8fafc",
+                        darkBgcolor: "#161d2f",
+                        darkBorderColor: "#263148",
                       },
                     ].map((stat) => (
                       <Box
@@ -981,12 +1041,32 @@ export default function BusinessGroups() {
                           bgcolor: stat.bgcolor,
                           border: `1px solid ${stat.borderColor}`,
                           textAlign: "center",
+                          ".admin-dark-mode &": {
+                            bgcolor: stat.darkBgcolor,
+                            borderColor: stat.darkBorderColor,
+                          },
                         }}
                       >
-                        <Typography sx={{ color: "#64748b", fontSize: "12px", fontWeight: 600, mb: 0.4 }}>
+                        <Typography
+                          sx={{
+                            color: "#64748b",
+                            fontSize: "12px",
+                            fontWeight: 600,
+                            mb: 0.4,
+                            ".admin-dark-mode &": { color: "#94a3b8" },
+                          }}
+                        >
                           {stat.label}
                         </Typography>
-                        <Typography sx={{ fontWeight: 700, fontSize: "20px", lineHeight: 1.2, color: stat.color }}>
+                        <Typography
+                          sx={{
+                            fontWeight: 700,
+                            fontSize: "20px",
+                            lineHeight: 1.2,
+                            color: stat.color,
+                            ".admin-dark-mode &": { color: stat.darkColor },
+                          }}
+                        >
                           {stat.value}
                         </Typography>
                       </Box>
@@ -1032,10 +1112,21 @@ export default function BusinessGroups() {
                             borderRadius: "10px",
                             border: "1px solid #f1f5f9",
                             backgroundColor: "#f8fafc",
+                            ".admin-dark-mode &": {
+                              backgroundColor: "#161d2f",
+                              borderColor: "#263148",
+                            },
                           }}
                         >
                           <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 0.3 }}>
-                            <Typography sx={{ fontWeight: 600, color: "#0f172a", fontSize: "13.5px" }}>
+                            <Typography
+                              sx={{
+                                fontWeight: 600,
+                                color: "#0f172a",
+                                fontSize: "13.5px",
+                                ".admin-dark-mode &": { color: "#f1f5f9" },
+                              }}
+                            >
                               {biz.display_name}
                             </Typography>
                             <Chip
@@ -1047,10 +1138,27 @@ export default function BusinessGroups() {
                                 fontSize: "11px",
                                 backgroundColor: biz.status === "active" ? "#dcfce7" : "#fee2e2",
                                 color: biz.status === "active" ? "#15803d" : "#991b1b",
+                                ".admin-dark-mode &": {
+                                  backgroundColor:
+                                    biz.status === "active"
+                                      ? "rgba(34, 197, 94, 0.16)"
+                                      : "rgba(239, 68, 68, 0.16)",
+                                  color: biz.status === "active" ? "#4ade80" : "#f87171",
+                                  border:
+                                    biz.status === "active"
+                                      ? "1px solid rgba(34, 197, 94, 0.35)"
+                                      : "1px solid rgba(239, 68, 68, 0.35)",
+                                },
                               }}
                             />
                           </Box>
-                          <Typography sx={{ color: "#64748b", fontSize: "12px" }}>
+                          <Typography
+                            sx={{
+                              color: "#64748b",
+                              fontSize: "12px",
+                              ".admin-dark-mode &": { color: "#94a3b8" },
+                            }}
+                          >
                             Owner: {biz.owner_name} ({biz.owner_email}) {biz.schema_name ? `· ${biz.schema_name}` : ""}
                           </Typography>
                         </Box>
@@ -1082,13 +1190,30 @@ export default function BusinessGroups() {
                             display: "flex",
                             justifyContent: "space-between",
                             alignItems: "center",
+                            ".admin-dark-mode &": {
+                              backgroundColor: "#161d2f",
+                              borderColor: "#263148",
+                            },
                           }}
                         >
                           <Box>
-                            <Typography sx={{ fontWeight: 600, color: "#0f172a", fontSize: "13.5px" }}>
+                            <Typography
+                              sx={{
+                                fontWeight: 600,
+                                color: "#0f172a",
+                                fontSize: "13.5px",
+                                ".admin-dark-mode &": { color: "#f1f5f9" },
+                              }}
+                            >
                               {bo.name}
                             </Typography>
-                            <Typography sx={{ color: "#64748b", fontSize: "12px" }}>
+                            <Typography
+                              sx={{
+                                color: "#64748b",
+                                fontSize: "12px",
+                                ".admin-dark-mode &": { color: "#94a3b8" },
+                              }}
+                            >
                               {bo.email}
                             </Typography>
                           </Box>
@@ -1102,6 +1227,11 @@ export default function BusinessGroups() {
                               backgroundColor: "#ffffff",
                               border: "1px solid #e2e8f0",
                               color: "#475569",
+                              ".admin-dark-mode &": {
+                                backgroundColor: "#161d2f",
+                                borderColor: "#263148",
+                                color: "#cbd5e1",
+                              },
                             }}
                           />
                         </Box>
@@ -1121,6 +1251,10 @@ export default function BusinessGroups() {
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "space-between",
+                ".admin-dark-mode &": {
+                  backgroundColor: "#0f172a",
+                  borderTopColor: "#1e293b",
+                },
               }}
             >
               <Button
@@ -1180,271 +1314,17 @@ export default function BusinessGroups() {
       {/* ======================================================== */}
       {/* 2. CREATE / EDIT DRAWER (Matching Businesses.jsx style)  */}
       {/* ======================================================== */}
-      <Drawer
-        anchor="right"
+      <BusinessGroupFormDrawer
         open={formDrawerOpen}
         onClose={() => setFormDrawerOpen(false)}
-        PaperProps={{
-          sx: {
-            width: { xs: "100%", sm: "540px", md: "620px" },
-            maxWidth: "100vw",
-            p: 0,
-            backgroundColor: "#f8fafc",
-            boxShadow: "-8px 0 32px rgba(15, 23, 42, 0.08)",
-          },
+        editingGroup={editingGroup}
+        onSuccess={() => {
+          fetchGroups();
+          if (detailsDrawerOpen && editingGroup) {
+            setDetailsDrawerOpen(false);
+          }
         }}
-      >
-        <Box
-          component="form"
-          noValidate
-          onSubmit={handleFormSubmit}
-          sx={{ display: "flex", flexDirection: "column", height: "100%" }}
-        >
-          {/* Header */}
-          <Box
-            sx={{
-              p: 2.5,
-              backgroundColor: "#ffffff",
-              borderBottom: "1px solid #e2e8f0",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-            }}
-          >
-            <Box>
-              <Typography sx={{ fontWeight: 700, fontSize: "20px", color: "#0f172a" }}>
-                {editingGroup ? "Edit Business Group" : "Create Business Group"}
-              </Typography>
-              <Typography sx={{ fontSize: "12.5px", color: "#64748b", mt: 0.3 }}>
-                Groups organize businesses under a common owner for consolidated reporting and access.
-              </Typography>
-            </Box>
-            <IconButton onClick={() => setFormDrawerOpen(false)} sx={{ color: "#94a3b8" }}>
-              <CloseRoundedIcon />
-            </IconButton>
-          </Box>
-
-          {/* Form Body Cards */}
-          <Box sx={{ p: { xs: 2, sm: 3 }, flexGrow: 1, overflowY: "auto" }}>
-            <Stack spacing={2.5}>
-              <Card
-                elevation={0}
-                sx={{
-                  p: 2.5,
-                  borderRadius: "14px",
-                  border: "1px solid #e2e8f0",
-                  backgroundColor: "#ffffff",
-                }}
-              >
-                <Typography sx={{ fontWeight: 700, fontSize: "14px", color: "#334155", mb: 2 }}>
-                  Group Information
-                </Typography>
-
-                <Box sx={{ display: "flex", flexDirection: "column", gap: 2.5 }}>
-                  {/* Group Name with Inline Validation */}
-                  <TextField
-                    fullWidth
-                    size="small"
-                    label="Group Name *"
-                    placeholder="e.g. My Business TV"
-                    value={formData.name}
-                    onChange={(e) => {
-                      const val = e.target.value;
-                      setFormData((prev) => ({ ...prev, name: val }));
-                      if (formTouched.name) {
-                        setFormErrors((prev) => ({
-                          ...prev,
-                          name: !val.trim() ? "Group Name is required" : "",
-                        }));
-                      }
-                    }}
-                    onBlur={() => {
-                      setFormTouched((prev) => ({ ...prev, name: true }));
-                      if (!formData.name.trim()) {
-                        setFormErrors((prev) => ({ ...prev, name: "Group Name is required" }));
-                      }
-                    }}
-                    error={Boolean(formTouched.name && formErrors.name)}
-                    helperText={formTouched.name && formErrors.name}
-                    sx={modernInputStyles}
-                  />
-
-                  {/* Group Owner with Inline Validation */}
-                  <Box>
-                    <Autocomplete
-                      size="small"
-                      openOnFocus
-                      options={ownerOptions}
-                      getOptionLabel={(option) => {
-                        if (typeof option === "string") return option;
-                        if (!option) return "";
-                        return option.name && option.email
-                          ? `${option.name} (${option.email})`
-                          : option.name || option.email || "";
-                      }}
-                      isOptionEqualToValue={(option, value) => option?.id === value?.id}
-                      value={formData.owner_option}
-                      loading={ownerLoading}
-                      filterOptions={(options, state) => {
-                        const input = (state.inputValue || "").toLowerCase().trim();
-                        if (!input) return options;
-                        return options.filter((opt) => {
-                          const name = (opt.name || "").toLowerCase();
-                          const email = (opt.email || "").toLowerCase();
-                          const phone = (opt.phone || "").toLowerCase();
-                          return name.includes(input) || email.includes(input) || phone.includes(input);
-                        });
-                      }}
-                      onInputChange={(_, newInputValue, reason) => {
-                        if (reason === "input") {
-                          fetchOwnerOptions(newInputValue);
-                        }
-                      }}
-                      onChange={(_, newValue) => {
-                        const ownerId = newValue ? newValue.id : null;
-                        setFormData((prev) => ({
-                          ...prev,
-                          owner_id: ownerId,
-                          owner_option: newValue,
-                        }));
-                        if (formTouched.owner_id) {
-                          setFormErrors((prev) => ({
-                            ...prev,
-                            owner_id: !ownerId ? "Group Owner is required" : "",
-                          }));
-                        }
-                      }}
-                      renderOption={(props, option) => (
-                        <Box
-                          component="li"
-                          {...props}
-                          key={option.id}
-                          sx={{
-                            display: "flex !important",
-                            flexDirection: "column",
-                            alignItems: "flex-start !important",
-                            py: 1.2,
-                            px: 1.8,
-                            borderBottom: "1px solid #f1f5f9",
-                            "&:hover": { bgcolor: "#f8fafc" },
-                            cursor: "pointer",
-                          }}
-                        >
-                          <Box sx={{ display: "flex", alignItems: "center", gap: 1, width: "100%" }}>
-                            <Typography sx={{ fontWeight: 600, fontSize: "13.5px", color: "#0f172a" }}>
-                              {option.name}
-                            </Typography>
-                            <Typography sx={{ fontSize: "12.5px", color: "#2563eb", fontWeight: 500 }}>
-                              ({option.email})
-                            </Typography>
-                          </Box>
-                          <Typography sx={{ fontSize: "12px", color: "#94a3b8", mt: 0.3 }}>
-                            {option.sub_label || `Owns ${option.businesses_count || 0} businesses`}
-                          </Typography>
-                        </Box>
-                      )}
-                      renderInput={(params) => (
-                        <TextField
-                          {...params}
-                          label="Group Owner *"
-                          placeholder="Search group owner by name or email"
-                          onBlur={() => {
-                            setFormTouched((prev) => ({ ...prev, owner_id: true }));
-                            if (!formData.owner_id) {
-                              setFormErrors((prev) => ({ ...prev, owner_id: "Group Owner is required" }));
-                            }
-                          }}
-                          error={Boolean(formTouched.owner_id && formErrors.owner_id)}
-                          helperText={formTouched.owner_id && formErrors.owner_id}
-                          sx={modernInputStyles}
-                          InputProps={{
-                            ...params.InputProps,
-                            endAdornment: (
-                              <>
-                                {ownerLoading ? <CircularProgress color="inherit" size={18} /> : null}
-                                {params.InputProps.endAdornment}
-                              </>
-                            ),
-                          }}
-                        />
-                      )}
-                    />
-                    {!formErrors.owner_id && (
-                      <Typography sx={{ color: "#94a3b8", fontSize: "12px", mt: 0.6, pl: 0.5 }}>
-                        The user responsible for this group. When created, all businesses owned by this owner will be grouped together.
-                      </Typography>
-                    )}
-                  </Box>
-
-                  {/* Description */}
-                  <TextField
-                    fullWidth
-                    multiline
-                    rows={3}
-                    size="small"
-                    label="Description (Optional)"
-                    placeholder="Add notes about this business group..."
-                    value={formData.description}
-                    onChange={(e) => setFormData((prev) => ({ ...prev, description: e.target.value }))}
-                    sx={modernInputStyles}
-                  />
-                </Box>
-              </Card>
-            </Stack>
-          </Box>
-
-          {/* Footer Actions matching Businesses.jsx */}
-          <Box
-            sx={{
-              p: 2.5,
-              backgroundColor: "#ffffff",
-              borderTop: "1px solid #e2e8f0",
-              display: "flex",
-              justifyContent: "flex-end",
-              gap: 1.5,
-            }}
-          >
-            <Button
-              variant="outlined"
-              onClick={() => setFormDrawerOpen(false)}
-              disabled={formSubmitting}
-              sx={{
-                textTransform: "none",
-                borderRadius: "10px",
-                px: 2.5,
-                color: "#64748b",
-                borderColor: "#cbd5e1",
-                fontWeight: 600,
-              }}
-            >
-              Cancel
-            </Button>
-            <Button
-              type="submit"
-              variant="contained"
-              disabled={formSubmitting}
-              startIcon={<SaveRoundedIcon />}
-              sx={{
-                backgroundColor: "#2563eb",
-                textTransform: "none",
-                fontWeight: 600,
-                borderRadius: "10px",
-                px: 3,
-                boxShadow: "0 4px 12px rgba(37, 99, 235, 0.25)",
-                "&:hover": { backgroundColor: "#1d4ed8" },
-              }}
-            >
-              {formSubmitting ? (
-                <CircularProgress size={20} color="inherit" />
-              ) : editingGroup ? (
-                "Save Changes"
-              ) : (
-                "Save"
-              )}
-            </Button>
-          </Box>
-        </Box>
-      </Drawer>
+      />
 
       {/* ======================================================== */}
       {/* 3. DELETE CONFIRMATION MODAL                             */}

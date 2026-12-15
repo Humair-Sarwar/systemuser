@@ -46,6 +46,7 @@ import {
   getAllCountriesApi,
 } from "../../utils/apis/APIs";
 import { handleError, handleSuccess } from "../../toast";
+import CityFormDialog from "../../components/CityFormDialog";
 
 const Cities = () => {
   const [cities, setCities] = useState([]);
@@ -326,6 +327,11 @@ const Cities = () => {
                   fontWeight: 600,
                   fontSize: "12px",
                   borderRadius: "8px",
+                  ".admin-dark-mode &": {
+                    backgroundColor: "rgba(37, 99, 235, 0.16)",
+                    color: "#60a5fa",
+                    border: "1px solid rgba(59, 130, 246, 0.3)",
+                  },
                 }}
               />
             </Box>
@@ -655,129 +661,16 @@ const Cities = () => {
       </Paper>
 
       {/* CREATE / EDIT CITY MODAL */}
-      <Dialog
+      <CityFormDialog
         open={openModal}
-        onClose={() => !submitting && setOpenModal(false)}
-        maxWidth="xs"
-        fullWidth
-        PaperProps={{
-          sx: {
-            borderRadius: "20px",
-            boxShadow: "0 25px 60px -10px rgba(15, 23, 42, 0.2)",
-            p: 1,
-          },
+        onClose={() => setOpenModal(false)}
+        mode={modalMode}
+        initialCity={selectedCity}
+        countries={countriesList}
+        onSuccess={(_, savedMode) => {
+          fetchCities(savedMode === "create" ? 1 : currentPage, searchTerm, countryFilter);
         }}
-      >
-        <DialogTitle
-          sx={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            pb: 1,
-            pt: 2,
-            px: 3,
-          }}
-        >
-          <Typography sx={{ fontWeight: 700, fontSize: "18px", color: "#0f172a" }}>
-            {modalMode === "create" ? "Create City" : "Edit City"}
-          </Typography>
-
-          <IconButton
-            size="small"
-            onClick={() => setOpenModal(false)}
-            disabled={submitting}
-            sx={{ color: "#94a3b8" }}
-          >
-            <CloseRoundedIcon />
-          </IconButton>
-        </DialogTitle>
-
-        <DialogContent sx={{ px: 3, py: 2 }}>
-          <Box sx={{ display: "flex", flexDirection: "column", gap: 2.5, pt: 1 }}>
-            {/* Name */}
-            <Box>
-              <Typography sx={{ fontSize: "13px", fontWeight: 600, color: "#1e293b", mb: 0.5 }}>
-                Name
-              </Typography>
-              <TextField
-                fullWidth
-                size="small"
-                placeholder="Name"
-                value={formData.name}
-                onChange={(e) => {
-                  setFormData({ ...formData, name: e.target.value });
-                  if (formErrors.name) setFormErrors({ ...formErrors, name: null });
-                }}
-                error={Boolean(formErrors.name)}
-                helperText={formErrors.name}
-                sx={{
-                  "& .MuiOutlinedInput-root": {
-                    borderRadius: "10px",
-                    "& fieldset": { borderColor: formErrors.name ? "#ef4444" : "#cbd5e1" },
-                  },
-                }}
-              />
-            </Box>
-
-            {/* Country */}
-            <Box>
-              <Typography sx={{ fontSize: "13px", fontWeight: 600, color: "#1e293b", mb: 0.5 }}>
-                Country
-              </Typography>
-              <TextField
-                select
-                fullWidth
-                size="small"
-                value={formData.country_id}
-                onChange={(e) => {
-                  setFormData({ ...formData, country_id: e.target.value });
-                  if (formErrors.country_id) setFormErrors({ ...formErrors, country_id: null });
-                }}
-                error={Boolean(formErrors.country_id)}
-                helperText={formErrors.country_id}
-                sx={{
-                  "& .MuiOutlinedInput-root": {
-                    borderRadius: "10px",
-                    "& fieldset": { borderColor: formErrors.country_id ? "#ef4444" : "#cbd5e1" },
-                  },
-                }}
-              >
-                <MenuItem value="" disabled>
-                  <em>Select Country</em>
-                </MenuItem>
-                {countriesList.map((c) => (
-                  <MenuItem key={c.id} value={c.id}>
-                    {c.name}
-                  </MenuItem>
-                ))}
-              </TextField>
-            </Box>
-          </Box>
-        </DialogContent>
-
-        <DialogActions sx={{ px: 3, pb: 3, pt: 1, justifyContent: "flex-start" }}>
-          <Button
-            variant="contained"
-            startIcon={<SaveRoundedIcon />}
-            onClick={handleSaveCity}
-            disabled={submitting}
-            sx={{
-              backgroundColor: "#2563eb",
-              color: "#ffffff",
-              fontWeight: 600,
-              fontSize: "13.5px",
-              textTransform: "none",
-              borderRadius: "10px",
-              px: 3,
-              py: 0.9,
-              boxShadow: "0 4px 12px rgba(37, 99, 235, 0.25)",
-              "&:hover": { backgroundColor: "#1d4ed8" },
-            }}
-          >
-            {submitting ? "Saving..." : "Save"}
-          </Button>
-        </DialogActions>
-      </Dialog>
+      />
 
       {/* DELETE CONFIRMATION DIALOG */}
       <Dialog

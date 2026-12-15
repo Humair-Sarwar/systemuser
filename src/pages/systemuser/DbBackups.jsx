@@ -84,18 +84,48 @@ const statusChipProps = (status) => {
   if (status === "completed") {
     return {
       label: "Completed",
-      sx: { bgcolor: "#f0fdf4", color: "#15803d", border: "1px solid #bbf7d0", fontWeight: 700 },
+      sx: {
+        bgcolor: "#f0fdf4",
+        color: "#15803d",
+        border: "1px solid #bbf7d0",
+        fontWeight: 700,
+        ".admin-dark-mode &": {
+          bgcolor: "rgba(34, 197, 94, 0.16)",
+          color: "#4ade80",
+          borderColor: "rgba(34, 197, 94, 0.35)",
+        },
+      },
     };
   }
   if (status === "failed") {
     return {
       label: "Failed",
-      sx: { bgcolor: "#fef2f2", color: "#dc2626", border: "1px solid #fecaca", fontWeight: 700 },
+      sx: {
+        bgcolor: "#fef2f2",
+        color: "#dc2626",
+        border: "1px solid #fecaca",
+        fontWeight: 700,
+        ".admin-dark-mode &": {
+          bgcolor: "rgba(239, 68, 68, 0.16)",
+          color: "#f87171",
+          borderColor: "rgba(239, 68, 68, 0.35)",
+        },
+      },
     };
   }
   return {
     label: "Running",
-    sx: { bgcolor: "#fffbeb", color: "#b45309", border: "1px solid #fde68a", fontWeight: 700 },
+    sx: {
+      bgcolor: "#fffbeb",
+      color: "#b45309",
+      border: "1px solid #fde68a",
+      fontWeight: 700,
+      ".admin-dark-mode &": {
+        bgcolor: "rgba(245, 158, 11, 0.16)",
+        color: "#fbbf24",
+        borderColor: "rgba(245, 158, 11, 0.35)",
+      },
+    },
   };
 };
 
@@ -430,6 +460,10 @@ const DbBackups = () => {
                 alignItems: "center",
                 justifyContent: "center",
                 flexShrink: 0,
+                ".admin-dark-mode &": {
+                  bgcolor: "rgba(37, 99, 235, 0.14)",
+                  borderColor: "rgba(59, 130, 246, 0.28)",
+                },
               }}
             >
               {card.icon}
@@ -600,6 +634,17 @@ const DbBackups = () => {
                             fontWeight: 700,
                             bgcolor: b.scope === "full" ? "#eff6ff" : "#f5f3ff",
                             color: b.scope === "full" ? "#1d4ed8" : "#6d28d9",
+                            ".admin-dark-mode &": {
+                              bgcolor:
+                                b.scope === "full"
+                                  ? "rgba(59, 130, 246, 0.16)"
+                                  : "rgba(139, 92, 246, 0.16)",
+                              color: b.scope === "full" ? "#60a5fa" : "#a78bfa",
+                              border:
+                                b.scope === "full"
+                                  ? "1px solid rgba(59, 130, 246, 0.35)"
+                                  : "1px solid rgba(139, 92, 246, 0.35)",
+                            },
                           }}
                         />
                       </TableCell>
@@ -884,7 +929,19 @@ const DbBackups = () => {
           </Typography>
         </DialogContent>
         <DialogActions sx={{ px: 3, pb: 2 }}>
-          <Button onClick={() => setDeleteTarget(null)} disabled={deleting} sx={{ textTransform: "none" }}>
+          <Button
+            onClick={() => setDeleteTarget(null)}
+            disabled={deleting}
+            sx={{
+              textTransform: "none",
+              ".admin-dark-mode &": {
+                color: "#cbd5e1",
+                bgcolor: "#1e293b",
+                border: "1px solid #334155",
+                "&:hover": { bgcolor: "#334155" },
+              },
+            }}
+          >
             Cancel
           </Button>
           <Button

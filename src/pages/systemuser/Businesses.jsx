@@ -67,7 +67,12 @@ import {
   updateSystemBusinessApi,
   toggleBlockBusinessApi,
   deleteSystemBusinessApi,
+  getRolesApi,
 } from "../../utils/apis/APIs";
+import RoleFormDrawer from "../../components/RoleFormDrawer";
+import BusinessGroupFormDrawer from "../../components/BusinessGroupFormDrawer";
+import CountryFormDialog from "../../components/CountryFormDialog";
+import CityFormDialog from "../../components/CityFormDialog";
 import { handleError, handleSuccess } from "../../toast";
 import AsyncSearchAutocomplete from "../../components/AsyncSearchAutocomplete";
 import PhoneDialPicker from "../../components/PhoneDialPicker";
@@ -655,24 +660,70 @@ export default function Businesses() {
     return res?.data?.data?.owners || [];
   }, []);
 
-  const fetchGroupOptions = useCallback(async (q = "") => {
-    const res = await getBusinessFormOptionsApi({ scope: "groups", group_search: q });
-    return res?.data?.data?.business_groups || [];
-  }, []);
+  const CREATE_GROUP_ACTION = useMemo(
+    () => ({ id: "__create_new_group__", name: "Add new group", isCreateAction: true }),
+    []
+  );
 
-  const fetchCountryOptions = useCallback(async (q = "") => {
-    const res = await getBusinessFormOptionsApi({ scope: "countries", country_search: q });
-    return res?.data?.data?.countries || [];
-  }, []);
+  const [createGroupOpen, setCreateGroupOpen] = useState(false);
+  const [groupResetKey, setGroupResetKey] = useState(0);
 
-  const fetchCityOptions = useCallback(async (q = "") => {
-    const params = { scope: "cities", city_search: q };
-    if (latestCountryIdRef.current) {
-      params.country_id = latestCountryIdRef.current;
-    }
-    const res = await getBusinessFormOptionsApi(params);
-    return res?.data?.data?.cities || [];
-  }, []);
+  const fetchGroupOptions = useCallback(
+    async (q = "") => {
+      try {
+        const res = await getBusinessFormOptionsApi({ scope: "groups", group_search: q });
+        const list = res?.data?.data?.business_groups || [];
+        return [CREATE_GROUP_ACTION, ...list];
+      } catch {
+        return [CREATE_GROUP_ACTION];
+      }
+    },
+    [CREATE_GROUP_ACTION]
+  );
+
+  const CREATE_COUNTRY_ACTION = useMemo(
+    () => ({ id: "__create_new_country__", name: "Add new country", isCreateAction: true }),
+    []
+  );
+  const CREATE_CITY_ACTION = useMemo(
+    () => ({ id: "__create_new_city__", name: "Add new city", isCreateAction: true }),
+    []
+  );
+
+  const [createCountryOpen, setCreateCountryOpen] = useState(false);
+  const [countryResetKey, setCountryResetKey] = useState(0);
+  const [createCityOpen, setCreateCityOpen] = useState(false);
+  const [cityResetKey, setCityResetKey] = useState(0);
+
+  const fetchCountryOptions = useCallback(
+    async (q = "") => {
+      try {
+        const res = await getBusinessFormOptionsApi({ scope: "countries", country_search: q });
+        const list = res?.data?.data?.countries || [];
+        return [CREATE_COUNTRY_ACTION, ...list];
+      } catch {
+        return [CREATE_COUNTRY_ACTION];
+      }
+    },
+    [CREATE_COUNTRY_ACTION]
+  );
+
+  const fetchCityOptions = useCallback(
+    async (q = "") => {
+      try {
+        const params = { scope: "cities", city_search: q };
+        if (latestCountryIdRef.current) {
+          params.country_id = latestCountryIdRef.current;
+        }
+        const res = await getBusinessFormOptionsApi(params);
+        const list = res?.data?.data?.cities || [];
+        return [CREATE_CITY_ACTION, ...list];
+      } catch {
+        return [CREATE_CITY_ACTION];
+      }
+    },
+    [CREATE_CITY_ACTION]
+  );
 
   const businessTypeOptions = useMemo(() => {
     const list = formOptions.business_types || [];
@@ -768,8 +819,17 @@ export default function Businesses() {
     setDetailDrawerOpen(true);
   };
 
+  const countryDropdownOptions = useMemo(
+    () => [CREATE_COUNTRY_ACTION, ...(formOptions.countries || [])],
+    [CREATE_COUNTRY_ACTION, formOptions.countries]
+  );
+
   // Country change auto-sync currency
   const handleCountrySelect = useCallback((selectedCountry) => {
+    if (selectedCountry?.isCreateAction) {
+      setCreateCountryOpen(true);
+      return;
+    }
     const cId = selectedCountry ? selectedCountry.id : "";
     setSelectedMeta((prev) => ({ ...prev, country: selectedCountry || null }));
     setFormData((prev) => {
@@ -827,8 +887,42 @@ export default function Businesses() {
     [formOptions.existing_schemas]
   );
 
+  const CREATE_ROLE_ACTION = useMemo(
+    () => ({ id: "__create_new_role__", title: "Create new role", isCreateAction: true }),
+    []
+  );
+
+  const [createRoleOpen, setCreateRoleOpen] = useState(false);
+  const [roleResetKey, setRoleResetKey] = useState(0);
+
+  const roleDropdownOptions = useMemo(
+    () => [CREATE_ROLE_ACTION, ...(formOptions.roles || [])],
+    [CREATE_ROLE_ACTION, formOptions.roles]
+  );
+
+  const fetchRoleOptions = useCallback(
+    async (query = "") => {
+      try {
+        const res = await getRolesApi({ search: query || "", page: 1, per_page: 50 });
+        if (res && res.status === 200 && res.data?.status === true) {
+          const list = Array.isArray(res.data.data) ? res.data.data : [];
+          return [CREATE_ROLE_ACTION, ...list];
+        }
+      } catch {
+        // Fallback to cached options
+      }
+      return [CREATE_ROLE_ACTION, ...(formOptions.roles || [])];
+    },
+    [CREATE_ROLE_ACTION, formOptions.roles]
+  );
+
   const handleRoleSelect = useCallback((selectedRole) => {
+    if (selectedRole?.isCreateAction) {
+      setCreateRoleOpen(true);
+      return;
+    }
     const rId = selectedRole ? selectedRole.id : "";
+    setSelectedMeta((prev) => ({ ...prev, role: selectedRole || null }));
     setFormData((prev) => {
       const next = { ...prev, role_id: rId };
       setFormTouched((t) => ({ ...t, role_id: true }));
@@ -840,7 +934,16 @@ export default function Businesses() {
     });
   }, []);
 
+  const businessGroupDropdownOptions = useMemo(
+    () => [CREATE_GROUP_ACTION, ...(formOptions.business_groups || [])],
+    [CREATE_GROUP_ACTION, formOptions.business_groups]
+  );
+
   const handleGroupSelect = useCallback((selectedGroup) => {
+    if (selectedGroup?.isCreateAction) {
+      setCreateGroupOpen(true);
+      return;
+    }
     setSelectedMeta((prev) => ({ ...prev, group: selectedGroup || null }));
     setFormData((prev) => ({
       ...prev,
@@ -849,6 +952,10 @@ export default function Businesses() {
   }, []);
 
   const handleCitySelect = useCallback((selectedCity) => {
+    if (selectedCity?.isCreateAction) {
+      setCreateCityOpen(true);
+      return;
+    }
     const selectedId = selectedCity ? selectedCity.id : "";
     const nextCityName = selectedCity ? selectedCity.name : "";
     setSelectedMeta((prev) => ({
@@ -907,10 +1014,11 @@ export default function Businesses() {
 
   // Filter available cities based on selected country (memoized for fast input typing)
   const availableCities = useMemo(() => {
-    if (!formData.country_id) return formOptions.cities;
+    if (!formData.country_id) return [CREATE_CITY_ACTION, ...formOptions.cities];
     const filtered = formOptions.cities.filter((c) => String(c.country_id) === String(formData.country_id));
-    return filtered.length > 0 ? filtered : formOptions.cities;
-  }, [formData.country_id, formOptions.cities]);
+    const list = filtered.length > 0 ? filtered : formOptions.cities;
+    return [CREATE_CITY_ACTION, ...list];
+  }, [CREATE_CITY_ACTION, formData.country_id, formOptions.cities]);
 
   // Close progress dialog and refresh view
   const handleCloseProgressDialog = () => {
@@ -1099,6 +1207,10 @@ export default function Businesses() {
               p: 0.5,
               borderRadius: "10px",
               border: "1px solid #e2e8f0",
+              ".admin-dark-mode &": {
+                backgroundColor: "#0f172a",
+                borderColor: "#334155",
+              },
             }}
           >
             <Button
@@ -1118,6 +1230,13 @@ export default function Businesses() {
                 boxShadow: viewMode === "businesses" ? "0 2px 6px rgba(0,0,0,0.06)" : "none",
                 "&:hover": {
                   backgroundColor: viewMode === "businesses" ? "#ffffff" : "rgba(255,255,255,0.5)",
+                },
+                ".admin-dark-mode &": {
+                  color: viewMode === "businesses" ? "#ffffff" : "#94a3b8",
+                  backgroundColor: viewMode === "businesses" ? "#2563eb" : "transparent",
+                  "&:hover": {
+                    backgroundColor: viewMode === "businesses" ? "#1d4ed8" : "#1e293b",
+                  },
                 },
               }}
             >
@@ -1140,6 +1259,13 @@ export default function Businesses() {
                 boxShadow: viewMode === "by_owner" ? "0 2px 6px rgba(0,0,0,0.06)" : "none",
                 "&:hover": {
                   backgroundColor: viewMode === "by_owner" ? "#ffffff" : "rgba(255,255,255,0.5)",
+                },
+                ".admin-dark-mode &": {
+                  color: viewMode === "by_owner" ? "#ffffff" : "#94a3b8",
+                  backgroundColor: viewMode === "by_owner" ? "#2563eb" : "transparent",
+                  "&:hover": {
+                    backgroundColor: viewMode === "by_owner" ? "#1d4ed8" : "#1e293b",
+                  },
                 },
               }}
             >
@@ -1227,6 +1353,11 @@ export default function Businesses() {
                 backgroundColor: activeTab === "all" ? "#2563eb" : "#f1f5f9",
                 color: activeTab === "all" ? "#ffffff" : "#64748b",
                 borderRadius: "6px",
+                ".admin-dark-mode &": activeTab !== "all" ? {
+                  backgroundColor: "#1e293b",
+                  color: "#cbd5e1",
+                  border: "1px solid #334155",
+                } : undefined,
               }}
             />
           </Box>
@@ -1265,6 +1396,11 @@ export default function Businesses() {
                 backgroundColor: activeTab === "active" ? "#16a34a" : "#f1f5f9",
                 color: activeTab === "active" ? "#ffffff" : "#64748b",
                 borderRadius: "6px",
+                ".admin-dark-mode &": activeTab !== "active" ? {
+                  backgroundColor: "#1e293b",
+                  color: "#cbd5e1",
+                  border: "1px solid #334155",
+                } : undefined,
               }}
             />
           </Box>
@@ -1303,6 +1439,11 @@ export default function Businesses() {
                 backgroundColor: activeTab === "blocked" ? "#ef4444" : "#f1f5f9",
                 color: activeTab === "blocked" ? "#ffffff" : "#64748b",
                 borderRadius: "6px",
+                ".admin-dark-mode &": activeTab !== "blocked" ? {
+                  backgroundColor: "#1e293b",
+                  color: "#cbd5e1",
+                  border: "1px solid #334155",
+                } : undefined,
               }}
             />
           </Box>
@@ -1341,6 +1482,11 @@ export default function Businesses() {
                 backgroundColor: activeTab === "deleted" ? "#64748b" : "#f1f5f9",
                 color: activeTab === "deleted" ? "#ffffff" : "#64748b",
                 borderRadius: "6px",
+                ".admin-dark-mode &": activeTab !== "deleted" ? {
+                  backgroundColor: "#1e293b",
+                  color: "#cbd5e1",
+                  border: "1px solid #334155",
+                } : undefined,
               }}
             />
           </Box>
@@ -1563,6 +1709,11 @@ export default function Businesses() {
                                 color: "#334155",
                                 border: "1px solid #e2e8f0",
                                 borderRadius: "12px",
+                                ".admin-dark-mode &": {
+                                  backgroundColor: "#1e293b",
+                                  color: "#cbd5e1",
+                                  borderColor: "#334155",
+                                },
                               }}
                             />
                           </TableCell>
@@ -1590,6 +1741,11 @@ export default function Businesses() {
                                       color: "#475569",
                                       borderRadius: "6px",
                                       fontWeight: 500,
+                                      ".admin-dark-mode &": {
+                                        backgroundColor: "#1e293b",
+                                        color: "#cbd5e1",
+                                        border: "1px solid #334155",
+                                      },
                                     }}
                                   />
                                 ))
@@ -1629,6 +1785,11 @@ export default function Businesses() {
                                   fontSize: "11.5px",
                                   height: "24px",
                                   borderRadius: "12px",
+                                  ".admin-dark-mode &": {
+                                    backgroundColor: "rgba(220, 38, 38, 0.18)",
+                                    color: "#f87171",
+                                    border: "1px solid rgba(239, 68, 68, 0.3)",
+                                  },
                                 }}
                               />
                             ) : isBlocked ? (
@@ -1643,6 +1804,11 @@ export default function Businesses() {
                                   fontSize: "11.5px",
                                   height: "24px",
                                   borderRadius: "12px",
+                                  ".admin-dark-mode &": {
+                                    backgroundColor: "rgba(220, 38, 38, 0.18)",
+                                    color: "#f87171",
+                                    borderColor: "rgba(239, 68, 68, 0.3)",
+                                  },
                                 }}
                               />
                             ) : (
@@ -1656,6 +1822,11 @@ export default function Businesses() {
                                   fontSize: "11.5px",
                                   height: "24px",
                                   borderRadius: "12px",
+                                  ".admin-dark-mode &": {
+                                    backgroundColor: "rgba(22, 163, 74, 0.18)",
+                                    color: "#4ade80",
+                                    border: "1px solid rgba(34, 197, 94, 0.3)",
+                                  },
                                 }}
                               />
                             )}
@@ -1824,6 +1995,9 @@ export default function Businesses() {
                         alignItems: "center",
                         justifyContent: "space-between",
                         cursor: "pointer",
+                        ".admin-dark-mode &": {
+                          backgroundColor: "#0f172a",
+                        },
                       }}
                     >
                       <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
@@ -1835,16 +2009,20 @@ export default function Businesses() {
                             color: "#b91c1c",
                             fontWeight: 700,
                             fontSize: "14px",
+                            ".admin-dark-mode &": {
+                              backgroundColor: "rgba(239, 68, 68, 0.16)",
+                              color: "#f87171",
+                            },
                           }}
                         >
                           {owner?.first_name?.[0]}
                           {owner?.last_name?.[0]}
                         </Avatar>
                         <Box>
-                          <Typography sx={{ fontWeight: 700, fontSize: "15px", color: "#b91c1c" }}>
+                          <Typography sx={{ fontWeight: 700, fontSize: "15px", color: "#b91c1c", ".admin-dark-mode &": { color: "#f87171 !important" } }}>
                             {owner ? `${owner.first_name} ${owner.last_name}` : "Unknown Owner"}
                           </Typography>
-                          <Typography sx={{ fontSize: "12.5px", color: "#64748b" }}>
+                          <Typography sx={{ fontSize: "12.5px", color: "#64748b", ".admin-dark-mode &": { color: "#94a3b8 !important" } }}>
                             {owner?.email} · {owner?.phone || "No phone"}
                           </Typography>
                         </Box>
@@ -1896,6 +2074,11 @@ export default function Businesses() {
                                       fontWeight: 700,
                                       backgroundColor: b.status === "active" ? "#dcfce7" : "#fee2e2",
                                       color: b.status === "active" ? "#15803d" : "#991b1b",
+                                      ".admin-dark-mode &": {
+                                        backgroundColor: b.status === "active" ? "rgba(22, 163, 74, 0.18)" : "rgba(220, 38, 38, 0.18)",
+                                        color: b.status === "active" ? "#4ade80" : "#f87171",
+                                        border: b.status === "active" ? "1px solid rgba(34, 197, 94, 0.3)" : "1px solid rgba(239, 68, 68, 0.3)",
+                                      },
                                     }}
                                   />
                                 </Box>
@@ -1970,13 +2153,17 @@ export default function Businesses() {
               display: "flex",
               alignItems: "center",
               justifyContent: "space-between",
+              ".admin-dark-mode &": {
+                backgroundColor: "#0f172a",
+                borderBottomColor: "#1e293b",
+              },
             }}
           >
             <Box>
               <Typography sx={{ fontWeight: 700, fontSize: "20px", color: "#0f172a" }}>
                 {editingBusiness ? "Edit Business" : "Create Business"}
               </Typography>
-              <Typography sx={{ fontSize: "12.5px", color: "#64748b" }}>
+              <Typography sx={{ fontSize: "12.5px", color: "#64748b", ".admin-dark-mode &": { color: "#94a3b8 !important" } }}>
                 Configure storefront options, owner assignment, services, and multi-tenant schema.
               </Typography>
             </Box>
@@ -2270,9 +2457,13 @@ export default function Businesses() {
                         placeholder={loadingOptions ? "Loading roles..." : "Search role..."}
                         disabled={loadingOptions}
                         valueId={formData.role_id}
-                        initialOptions={formOptions.roles || []}
+                        initialOptions={roleDropdownOptions}
+                        selectedFallback={selectedMeta.role}
+                        fetchOptions={fetchRoleOptions}
+                        resetKey={roleResetKey}
                         getOptionLabel={(role) => role?.title || ""}
                         localFilterFn={(role, q) =>
+                          Boolean(role?.isCreateAction) ||
                           (role.title || "").toLowerCase().includes(q) ||
                           (role.description || "").toLowerCase().includes(q)
                         }
@@ -2281,29 +2472,60 @@ export default function Businesses() {
                         error={Boolean(formErrors.role_id && formTouched.role_id)}
                         helperText={formTouched.role_id && formErrors.role_id}
                         noOptionsText="No roles available"
-                        renderOption={(props, option) => (
-                          <Box
-                            component="li"
-                            {...props}
-                            key={option.id}
-                            sx={{
-                              display: "flex",
-                              flexDirection: "column",
-                              alignItems: "flex-start",
-                              py: 0.75,
-                              borderBottom: "1px solid #f1f5f9",
-                            }}
-                          >
-                            <Typography sx={{ fontSize: "13.5px", fontWeight: 600, color: "#1e293b" }}>
-                              {option.title}
-                            </Typography>
-                            {option.description ? (
-                              <Typography sx={{ fontSize: "11.5px", color: "#64748b" }}>
-                                {option.description}
+                        renderOption={(props, option) =>
+                          option?.isCreateAction ? (
+                            <Box
+                              component="li"
+                              {...props}
+                              key={option.id}
+                              sx={{
+                                display: "flex",
+                                alignItems: "center",
+                                gap: 1,
+                                py: 1,
+                                px: 1.5,
+                                bgcolor: "#eff6ff",
+                                color: "#1d4ed8",
+                                borderBottom: "1px solid #dbeafe",
+                                borderRadius: "8px",
+                                "&:hover": { bgcolor: "#dbeafe !important" },
+                                ".admin-dark-mode &": {
+                                  bgcolor: "rgba(37, 99, 235, 0.16)",
+                                  color: "#60a5fa",
+                                  borderBottomColor: "rgba(59, 130, 246, 0.28)",
+                                  "&:hover": { bgcolor: "rgba(37, 99, 235, 0.26) !important" },
+                                },
+                              }}
+                            >
+                              <AddRoundedIcon sx={{ fontSize: 18, color: "#2563eb" }} />
+                              <Typography sx={{ fontSize: "13px", fontWeight: 700, color: "#1d4ed8" }}>
+                                Create new role
                               </Typography>
-                            ) : null}
-                          </Box>
-                        )}
+                            </Box>
+                          ) : (
+                            <Box
+                              component="li"
+                              {...props}
+                              key={option.id}
+                              sx={{
+                                display: "flex",
+                                flexDirection: "column",
+                                alignItems: "flex-start",
+                                py: 0.75,
+                                borderBottom: "1px solid #f1f5f9",
+                              }}
+                            >
+                              <Typography sx={{ fontSize: "13.5px", fontWeight: 600, color: "#1e293b" }}>
+                                {option.title}
+                              </Typography>
+                              {option.description ? (
+                                <Typography sx={{ fontSize: "11.5px", color: "#64748b" }}>
+                                  {option.description}
+                                </Typography>
+                              ) : null}
+                            </Box>
+                          )
+                        }
                         sx={modernInputStyles}
                       />
                     </Box>
@@ -2316,13 +2538,67 @@ export default function Businesses() {
                         label="Business Group"
                         placeholder="Search business group (Optional)..."
                         valueId={formData.business_group_id || ""}
-                        initialOptions={formOptions.business_groups || []}
+                        initialOptions={businessGroupDropdownOptions}
                         selectedFallback={selectedMeta.group}
                         fetchOptions={fetchGroupOptions}
+                        resetKey={groupResetKey}
                         getOptionLabel={(grp) => grp?.name || ""}
+                        localFilterFn={(grp, q) =>
+                          Boolean(grp?.isCreateAction) ||
+                          (grp?.name || "").toLowerCase().includes(q)
+                        }
                         onChange={handleGroupSelect}
                         helperText="Assign this business to a business group (Optional)"
                         noOptionsText="No business groups found"
+                        renderOption={(props, option) =>
+                          option?.isCreateAction ? (
+                            <Box
+                              component="li"
+                              {...props}
+                              key={option.id}
+                              sx={{
+                                display: "flex",
+                                alignItems: "center",
+                                gap: 1,
+                                py: 1,
+                                px: 1.5,
+                                bgcolor: "#eff6ff",
+                                color: "#1d4ed8",
+                                borderBottom: "1px solid #dbeafe",
+                                borderRadius: "8px",
+                                "&:hover": { bgcolor: "#dbeafe !important" },
+                                ".admin-dark-mode &": {
+                                  bgcolor: "rgba(37, 99, 235, 0.16)",
+                                  color: "#60a5fa",
+                                  borderBottomColor: "rgba(59, 130, 246, 0.28)",
+                                  "&:hover": { bgcolor: "rgba(37, 99, 235, 0.26) !important" },
+                                },
+                              }}
+                            >
+                              <AddRoundedIcon sx={{ fontSize: 18, color: "#2563eb" }} />
+                              <Typography sx={{ fontSize: "13px", fontWeight: 700, color: "#1d4ed8" }}>
+                                Add new group
+                              </Typography>
+                            </Box>
+                          ) : (
+                            <Box
+                              component="li"
+                              {...props}
+                              key={option.id}
+                              sx={{
+                                display: "flex",
+                                alignItems: "center",
+                                py: 0.85,
+                                px: 1.5,
+                                borderBottom: "1px solid #f1f5f9",
+                              }}
+                            >
+                              <Typography sx={{ fontSize: "13.5px", fontWeight: 500, color: "#1e293b" }}>
+                                {option.name}
+                              </Typography>
+                            </Box>
+                          )
+                        }
                         sx={modernInputStyles}
                       />
                     </Box>
@@ -2342,12 +2618,16 @@ export default function Businesses() {
                     borderRadius: "10px",
                     py: 1.75,
                     px: 2.25,
+                    ".admin-dark-mode &": {
+                      backgroundColor: "rgba(37, 99, 235, 0.14)",
+                      borderColor: "rgba(59, 130, 246, 0.3)",
+                    },
                   }}
                 >
-                  <InfoOutlinedIcon sx={{ color: "#2563eb", fontSize: 21, mr: 1.5, flexShrink: 0 }} />
+                  <InfoOutlinedIcon sx={{ color: "#2563eb", fontSize: 21, mr: 1.5, flexShrink: 0, ".admin-dark-mode &": { color: "#60a5fa" } }} />
                   <Typography sx={{ fontSize: "13.5px", color: "#334155", lineHeight: 1.5 }}>
                     Schema:{" "}
-                    <Box component="span" sx={{ fontWeight: 700, color: "#0f172a" }}>
+                    <Box component="span" sx={{ fontWeight: 700, color: "#0f172a", ".admin-dark-mode &": { color: "#f8fafc" } }}>
                       {formData.schema_name || editingBusiness.schema_name || "public"}
                     </Box>
                     . A business's schema cannot be changed after it is created, because its data already lives there.
@@ -2544,36 +2824,71 @@ export default function Businesses() {
                         initialOptions={availableCities}
                         selectedFallback={selectedMeta.city}
                         fetchOptions={fetchCityOptions}
-                        resetKey={formData.country_id || "all"}
+                        resetKey={`${formData.country_id || "all"}-${cityResetKey}`}
                         getOptionLabel={(city) => city?.name || ""}
+                        localFilterFn={(city, q) =>
+                          Boolean(city?.isCreateAction) ||
+                          (city?.name || "").toLowerCase().includes(q)
+                        }
                         onChange={handleCitySelect}
                         onBlur={() => handleBlur("city_id")}
                         error={Boolean(formErrors.city_id && formTouched.city_id)}
                         helperText={formTouched.city_id && formErrors.city_id}
                         noOptionsText="No cities found"
-                        renderOption={(props, option) => (
-                          <Box
-                            component="li"
-                            {...props}
-                            key={option.id}
-                            sx={{
-                              display: "flex",
-                              alignItems: "center",
-                              justifyContent: "space-between",
-                              py: 0.75,
-                              borderBottom: "1px solid #f1f5f9",
-                            }}
-                          >
-                            <Typography sx={{ fontSize: "13.5px", fontWeight: 500, color: "#1e293b" }}>
-                              {option.name}
-                            </Typography>
-                            {option.country?.name ? (
-                              <Typography sx={{ fontSize: "11.5px", color: "#64748b", ml: 1 }}>
-                                {option.country.name}
+                        renderOption={(props, option) =>
+                          option?.isCreateAction ? (
+                            <Box
+                              component="li"
+                              {...props}
+                              key={option.id}
+                              sx={{
+                                display: "flex",
+                                alignItems: "center",
+                                gap: 1,
+                                py: 1,
+                                px: 1.5,
+                                bgcolor: "#eff6ff",
+                                color: "#1d4ed8",
+                                borderBottom: "1px solid #dbeafe",
+                                borderRadius: "8px",
+                                "&:hover": { bgcolor: "#dbeafe !important" },
+                                ".admin-dark-mode &": {
+                                  bgcolor: "rgba(37, 99, 235, 0.16)",
+                                  color: "#60a5fa",
+                                  borderBottomColor: "rgba(59, 130, 246, 0.28)",
+                                  "&:hover": { bgcolor: "rgba(37, 99, 235, 0.26) !important" },
+                                },
+                              }}
+                            >
+                              <AddRoundedIcon sx={{ fontSize: 18, color: "#2563eb" }} />
+                              <Typography sx={{ fontSize: "13px", fontWeight: 700, color: "#1d4ed8" }}>
+                                Add new city
                               </Typography>
-                            ) : null}
-                          </Box>
-                        )}
+                            </Box>
+                          ) : (
+                            <Box
+                              component="li"
+                              {...props}
+                              key={option.id}
+                              sx={{
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "space-between",
+                                py: 0.75,
+                                borderBottom: "1px solid #f1f5f9",
+                              }}
+                            >
+                              <Typography sx={{ fontSize: "13.5px", fontWeight: 500, color: "#1e293b" }}>
+                                {option.name}
+                              </Typography>
+                              {option.country?.name ? (
+                                <Typography sx={{ fontSize: "11.5px", color: "#64748b", ml: 1 }}>
+                                  {option.country.name}
+                                </Typography>
+                              ) : null}
+                            </Box>
+                          )
+                        }
                         sx={modernInputStyles}
                       />
                     </Box>
@@ -2615,11 +2930,13 @@ export default function Businesses() {
                         label="Country"
                         placeholder="Search country..."
                         valueId={formData.country_id || ""}
-                        initialOptions={formOptions.countries}
+                        initialOptions={countryDropdownOptions}
                         selectedFallback={selectedMeta.country}
                         fetchOptions={fetchCountryOptions}
+                        resetKey={countryResetKey}
                         getOptionLabel={(c) => c?.name || ""}
                         localFilterFn={(c, q) =>
+                          Boolean(c?.isCreateAction) ||
                           (c.name || "").toLowerCase().includes(q) ||
                           (c.nice_name || "").toLowerCase().includes(q) ||
                           (c.iso || "").toLowerCase().includes(q) ||
@@ -2630,33 +2947,64 @@ export default function Businesses() {
                         error={Boolean(formErrors.country_id && formTouched.country_id)}
                         helperText={formTouched.country_id && formErrors.country_id}
                         noOptionsText="No countries found"
-                        renderOption={(props, option) => (
-                          <Box
-                            component="li"
-                            {...props}
-                            key={option.id}
-                            sx={{
-                              display: "flex",
-                              alignItems: "center",
-                              justifyContent: "space-between",
-                              gap: 1,
-                              py: 0.75,
-                              borderBottom: "1px solid #f1f5f9",
-                            }}
-                          >
-                            <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-                              {option.iso ? <CountryFlag iso={option.iso} width={20} height={14} /> : null}
-                              <Typography sx={{ fontSize: "13.5px", fontWeight: 500, color: "#1e293b" }}>
-                                {option.name}
+                        renderOption={(props, option) =>
+                          option?.isCreateAction ? (
+                            <Box
+                              component="li"
+                              {...props}
+                              key={option.id}
+                              sx={{
+                                display: "flex",
+                                alignItems: "center",
+                                gap: 1,
+                                py: 1,
+                                px: 1.5,
+                                bgcolor: "#eff6ff",
+                                color: "#1d4ed8",
+                                borderBottom: "1px solid #dbeafe",
+                                borderRadius: "8px",
+                                "&:hover": { bgcolor: "#dbeafe !important" },
+                                ".admin-dark-mode &": {
+                                  bgcolor: "rgba(37, 99, 235, 0.16)",
+                                  color: "#60a5fa",
+                                  borderBottomColor: "rgba(59, 130, 246, 0.28)",
+                                  "&:hover": { bgcolor: "rgba(37, 99, 235, 0.26) !important" },
+                                },
+                              }}
+                            >
+                              <AddRoundedIcon sx={{ fontSize: 18, color: "#2563eb" }} />
+                              <Typography sx={{ fontSize: "13px", fontWeight: 700, color: "#1d4ed8" }}>
+                                Add new country
                               </Typography>
                             </Box>
-                            {option.currency ? (
-                              <Typography sx={{ fontSize: "11.5px", color: "#64748b" }}>
-                                {option.currency}
-                              </Typography>
-                            ) : null}
-                          </Box>
-                        )}
+                          ) : (
+                            <Box
+                              component="li"
+                              {...props}
+                              key={option.id}
+                              sx={{
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "space-between",
+                                gap: 1,
+                                py: 0.75,
+                                borderBottom: "1px solid #f1f5f9",
+                              }}
+                            >
+                              <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                                {option.iso ? <CountryFlag iso={option.iso} width={20} height={14} /> : null}
+                                <Typography sx={{ fontSize: "13.5px", fontWeight: 500, color: "#1e293b" }}>
+                                  {option.name}
+                                </Typography>
+                              </Box>
+                              {option.currency ? (
+                                <Typography sx={{ fontSize: "11.5px", color: "#64748b" }}>
+                                  {option.currency}
+                                </Typography>
+                              ) : null}
+                            </Box>
+                          )
+                        }
                         sx={modernInputStyles}
                       />
                     </Box>
@@ -2740,6 +3088,10 @@ export default function Businesses() {
               display: "flex",
               justifyContent: "flex-end",
               gap: 1.5,
+              ".admin-dark-mode &": {
+                backgroundColor: "#0f172a",
+                borderTopColor: "#1e293b",
+              },
             }}
           >
             <Button
@@ -2794,9 +3146,20 @@ export default function Businesses() {
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "space-between",
+                ".admin-dark-mode &": {
+                  backgroundColor: "#0f172a",
+                  borderBottomColor: "#1e293b",
+                },
               }}
             >
-              <Typography sx={{ fontWeight: 700, fontSize: "18px", color: "#0f172a" }}>
+              <Typography
+                sx={{
+                  fontWeight: 700,
+                  fontSize: "18px",
+                  color: "#0f172a",
+                  ".admin-dark-mode &": { color: "#f8fafc" },
+                }}
+              >
                 Business Details
               </Typography>
               <IconButton onClick={() => setDetailDrawerOpen(false)} sx={{ color: "#94a3b8" }}>
@@ -2822,6 +3185,17 @@ export default function Businesses() {
                     fontSize: "12px",
                     backgroundColor: selectedBusiness.status === "active" ? "#dcfce7" : "#fee2e2",
                     color: selectedBusiness.status === "active" ? "#15803d" : "#991b1b",
+                    ".admin-dark-mode &": {
+                      backgroundColor:
+                        selectedBusiness.status === "active"
+                          ? "rgba(34, 197, 94, 0.16)"
+                          : "rgba(239, 68, 68, 0.16)",
+                      color: selectedBusiness.status === "active" ? "#4ade80" : "#f87171",
+                      border:
+                        selectedBusiness.status === "active"
+                          ? "1px solid rgba(34, 197, 94, 0.35)"
+                          : "1px solid rgba(239, 68, 68, 0.35)",
+                    },
                   }}
                 />
               </Card>
@@ -3007,6 +3381,10 @@ export default function Businesses() {
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
+                    ".admin-dark-mode &": {
+                      bgcolor: "rgba(239, 68, 68, 0.16)",
+                      color: "#f87171",
+                    },
                   }}
                 >
                   <DeleteOutlineIcon sx={{ fontSize: 18 }} />
@@ -3026,7 +3404,7 @@ export default function Businesses() {
 
             <Typography sx={{ fontSize: "13px", color: "#475569", mb: 2.5, lineHeight: 1.5 }}>
               Are you sure you want to delete{" "}
-              <Box component="span" sx={{ fontWeight: 700, color: "#0f172a" }}>
+              <Box component="span" sx={{ fontWeight: 700, color: "#0f172a", ".admin-dark-mode &": { color: "#f8fafc" } }}>
                 "{deleteConfirmBusiness.name}"
               </Box>
               ? You can restore it later from the Deleted tab.
@@ -3065,6 +3443,88 @@ export default function Businesses() {
           </Box>
         )}
       </Dialog>
+
+      {/* Role Create Drawer (same panel as Roles module) */}
+      <RoleFormDrawer
+        open={createRoleOpen}
+        onClose={() => setCreateRoleOpen(false)}
+        mode="create"
+        zIndex={2500}
+        onSuccess={(createdRole) => {
+          if (createdRole) {
+            setFormOptions((prev) => ({
+              ...prev,
+              roles: [createdRole, ...(prev.roles || []).filter((r) => r.id !== createdRole.id)],
+            }));
+            handleRoleSelect(createdRole);
+            setRoleResetKey((k) => k + 1);
+          }
+        }}
+      />
+
+      {/* Business Group Create Drawer (same panel as Business Groups module) */}
+      <BusinessGroupFormDrawer
+        open={createGroupOpen}
+        onClose={() => setCreateGroupOpen(false)}
+        zIndex={2500}
+        onSuccess={(createdGroup) => {
+          if (createdGroup) {
+            setFormOptions((prev) => ({
+              ...prev,
+              business_groups: [
+                createdGroup,
+                ...(prev.business_groups || []).filter((g) => g.id !== createdGroup.id),
+              ],
+            }));
+            handleGroupSelect(createdGroup);
+            setGroupResetKey((k) => k + 1);
+          }
+        }}
+      />
+
+      {/* Country Create Dialog (same modal as Countries module) */}
+      <CountryFormDialog
+        open={createCountryOpen}
+        onClose={() => setCreateCountryOpen(false)}
+        mode="create"
+        zIndex={2500}
+        onSuccess={(createdCountry) => {
+          if (createdCountry) {
+            setFormOptions((prev) => ({
+              ...prev,
+              countries: [
+                createdCountry,
+                ...(prev.countries || []).filter((c) => c.id !== createdCountry.id),
+              ],
+            }));
+            handleCountrySelect(createdCountry);
+            setCountryResetKey((k) => k + 1);
+          }
+        }}
+      />
+
+      {/* City Create Dialog (same modal as Cities module) */}
+      <CityFormDialog
+        open={createCityOpen}
+        onClose={() => setCreateCityOpen(false)}
+        mode="create"
+        countries={formOptions.countries || []}
+        defaultCountryId={formData.country_id || ""}
+        zIndex={2500}
+        onSuccess={(createdCity) => {
+          if (createdCity) {
+            setFormOptions((prev) => ({
+              ...prev,
+              cities: [
+                createdCity,
+                ...(prev.cities || []).filter((c) => c.id !== createdCity.id),
+              ],
+            }));
+            handleCitySelect(createdCity);
+            setCityResetKey((k) => k + 1);
+          }
+        }}
+      />
     </Box>
   );
 }

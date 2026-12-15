@@ -349,9 +349,9 @@ const AdminHeader = ({ handleLeftSidebar }) => {
               transition: "all 0.2s ease",
               "&:focus-within": {
                 bgcolor: isDark ? "#0b0f19" : "#ffffff",
-                borderColor: isDark ? "#10b981" : "#2563eb",
+                borderColor: "#2563eb",
                 boxShadow: isDark
-                  ? "0 0 0 3px rgba(16, 185, 129, 0.15)"
+                  ? "0 0 0 3px rgba(37, 99, 235, 0.22)"
                   : "0 0 0 3px rgba(37, 99, 235, 0.10)",
               },
             }}
@@ -573,16 +573,16 @@ const AdminHeader = ({ handleLeftSidebar }) => {
             fontSize: "13px",
             fontWeight: 600,
             borderRadius: "9999px",
-            bgcolor: isDark ? "#10b981" : "#0f172a",
+            bgcolor: isDark ? "#2563eb" : "#0f172a",
             color: "#ffffff",
             boxShadow: isDark
-              ? "0 4px 12px rgba(16, 185, 129, 0.25)"
+              ? "0 4px 12px rgba(37, 99, 235, 0.30)"
               : "0 4px 12px rgba(15, 23, 42, 0.18)",
             transition: "all 0.2s cubic-bezier(0.4, 0, 0.2, 1)",
             "&:hover": {
-              bgcolor: isDark ? "#059669" : "#1e293b",
+              bgcolor: isDark ? "#1d4ed8" : "#1e293b",
               boxShadow: isDark
-                ? "0 6px 16px rgba(16, 185, 129, 0.35)"
+                ? "0 6px 16px rgba(37, 99, 235, 0.40)"
                 : "0 6px 16px rgba(15, 23, 42, 0.26)",
               transform: "translateY(-1px)",
             },
@@ -662,10 +662,10 @@ const AdminHeader = ({ handleLeftSidebar }) => {
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
-                bgcolor: isDark ? "#10b981" : "transparent",
+                bgcolor: isDark ? "#2563eb" : "transparent",
                 color: isDark ? "#ffffff" : "#64748b",
                 boxShadow: isDark
-                  ? "0 2px 8px rgba(16, 185, 129, 0.35)"
+                  ? "0 2px 8px rgba(37, 99, 235, 0.40)"
                   : "none",
                 transition: "all 0.2s ease",
                 "&:hover": {
@@ -845,8 +845,25 @@ const AdminHeader = ({ handleLeftSidebar }) => {
                           display: "flex",
                           alignItems: "center",
                           justifyContent: "center",
-                          bgcolor: isBiz ? "#eff6ff" : "#ecfdf5",
-                          color: isBiz ? "#2563eb" : "#059669",
+                          bgcolor: isDark
+                            ? isBiz
+                              ? "rgba(37, 99, 235, 0.16)"
+                              : "rgba(16, 185, 129, 0.16)"
+                            : isBiz
+                              ? "#eff6ff"
+                              : "#ecfdf5",
+                          color: isDark
+                            ? isBiz
+                              ? "#60a5fa"
+                              : "#4ade80"
+                            : isBiz
+                              ? "#2563eb"
+                              : "#059669",
+                          border: isDark
+                            ? isBiz
+                              ? "1px solid rgba(59, 130, 246, 0.28)"
+                              : "1px solid rgba(34, 197, 94, 0.28)"
+                            : "none",
                           flexShrink: 0,
                           mt: 0.2,
                         }}

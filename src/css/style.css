@@ -2581,7 +2581,7 @@ body.admin-dark-mode .admin-side-style .menu-list .item .active-item {
 
 body.admin-dark-mode .admin-side-style .menu-list .item .active-item .icons-sidebar-menu,
 body.admin-dark-mode .admin-side-style .menu-list .item .active-item .icons-sidebar-menu svg {
-  color: #10b981 !important;
+  color: #3b82f6 !important;
 }
 
 body.admin-dark-mode .sidebar-submenu-tree {
@@ -2609,7 +2609,7 @@ body.admin-dark-mode .admin-side-style .menu-list .item a.sidebar-submenu-link.a
 }
 
 body.admin-dark-mode .admin-side-style .menu-list .item a.sidebar-submenu-link.active-sub-link .submenu-dot {
-  background-color: #10b981 !important;
+  background-color: #3b82f6 !important;
 }
 
 body.admin-dark-mode .sidebar-profile-card {
@@ -2752,11 +2752,20 @@ body.admin-dark-mode .MuiAutocomplete-paper {
 
 body.admin-dark-mode .MuiAutocomplete-option {
   color: #e2e8f0 !important;
+  border-bottom-color: #1e293b !important;
 }
 
-body.admin-dark-mode .MuiAutocomplete-option:hover,
-body.admin-dark-mode .MuiAutocomplete-option[aria-selected="true"] {
+body.admin-dark-mode .MuiAutocomplete-option .MuiTypography-root {
+  color: #e2e8f0 !important;
+}
+
+body.admin-dark-mode .MuiAutocomplete-option:hover {
   background-color: #1e293b !important;
+  color: #ffffff !important;
+}
+
+body.admin-dark-mode .MuiAutocomplete-option[aria-selected="true"] {
+  background-color: rgba(37, 99, 235, 0.22) !important;
   color: #ffffff !important;
 }
 
@@ -2768,6 +2777,11 @@ body.admin-dark-mode .MuiInputBase-root {
 
 body.admin-dark-mode .MuiInputBase-input {
   color: #f8fafc !important;
+}
+
+body.admin-dark-mode .MuiInputBase-input.Mui-disabled {
+  -webkit-text-fill-color: #94a3b8 !important;
+  color: #94a3b8 !important;
 }
 
 body.admin-dark-mode .MuiInputBase-input::placeholder {
@@ -2787,7 +2801,7 @@ body.admin-dark-mode .pages-admin-target-style .MuiInputBase-root:hover .MuiOutl
 
 body.admin-dark-mode .MuiInputBase-root.Mui-focused .MuiOutlinedInput-notchedOutline,
 body.admin-dark-mode .pages-admin-target-style .MuiInputBase-root.Mui-focused .MuiOutlinedInput-notchedOutline {
-  border-color: #10b981 !important;
+  border-color: #3b82f6 !important;
 }
 
 body.admin-dark-mode .MuiFormLabel-root,
@@ -2797,7 +2811,7 @@ body.admin-dark-mode .pages-admin-target-style .MuiFormLabel-root {
 
 body.admin-dark-mode .MuiFormLabel-root.Mui-focused,
 body.admin-dark-mode .pages-admin-target-style .MuiFormLabel-root.Mui-focused {
-  color: #10b981 !important;
+  color: #3b82f6 !important;
 }
 
 body.admin-dark-mode .MuiSelect-icon,
@@ -2828,22 +2842,22 @@ body.admin-dark-mode .MuiPaginationItem-root:hover {
 }
 
 body.admin-dark-mode .MuiPaginationItem-root.Mui-selected {
-  background-color: #10b981 !important;
+  background-color: #2563eb !important;
   color: #ffffff !important;
-  border-color: #10b981 !important;
+  border-color: #2563eb !important;
 }
 
 /* Primary & Secondary Admin Buttons in Dark Mode */
 body.admin-dark-mode .custom-secondary-btn-admin-side {
-  background-color: #10b981 !important;
-  border-color: #10b981 !important;
+  background-color: #2563eb !important;
+  border-color: #2563eb !important;
   color: #ffffff !important;
-  box-shadow: 0 6px 16px rgba(16, 185, 129, 0.22) !important;
+  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.25) !important;
 }
 
 body.admin-dark-mode .custom-secondary-btn-admin-side:hover {
-  background-color: #059669 !important;
-  border-color: #059669 !important;
+  background-color: #1d4ed8 !important;
+  border-color: #1d4ed8 !important;
 }
 
 body.admin-dark-mode .custom-primary-btn-admin-side {
@@ -2896,11 +2910,11 @@ body.admin-dark-mode .MuiTab-root {
 }
 
 body.admin-dark-mode .MuiTab-root.Mui-selected {
-  color: #10b981 !important;
+  color: #3b82f6 !important;
 }
 
 body.admin-dark-mode .MuiTabs-indicator {
-  background-color: #10b981 !important;
+  background-color: #2563eb !important;
 }
 
 
@@ -3001,13 +3015,13 @@ body.admin-dark-mode .login-singup-page a {
 }
 
 body.admin-dark-mode .login-singup-page .custom-primary-btn {
-  background-color: #10b981 !important;
+  background-color: #2563eb !important;
   color: #ffffff !important;
-  box-shadow: 0 8px 20px rgba(16, 185, 129, 0.24) !important;
+  box-shadow: 0 8px 20px rgba(37, 99, 235, 0.25) !important;
 }
 
 body.admin-dark-mode .login-singup-page .custom-primary-btn:hover {
-  background-color: #059669 !important;
+  background-color: #1d4ed8 !important;
 }
 
 body.admin-dark-mode .login-singup-page .custom-secondary-btn {

@@ -53,6 +53,7 @@ import {
 } from "../../utils/apis/APIs";
 import { handleError, handleSuccess } from "../../toast";
 import { ROLE_PRIVILEGE_GROUPS } from "./rolePrivilegesData";
+import RoleFormDrawer from "../../components/RoleFormDrawer";
 
 const FastRoleTextField = React.memo(function FastRoleTextField({
   field,
@@ -622,6 +623,11 @@ const Roles = () => {
                   fontWeight: 600,
                   fontSize: "12px",
                   borderRadius: "8px",
+                  ".admin-dark-mode &": {
+                    backgroundColor: "rgba(37, 99, 235, 0.16)",
+                    color: "#60a5fa",
+                    border: "1px solid rgba(59, 130, 246, 0.3)",
+                  },
                 }}
               />
             </Box>
@@ -827,6 +833,11 @@ const Roles = () => {
                             justifyContent: "center",
                             flexShrink: 0,
                             border: "1px solid #dbeafe",
+                            ".admin-dark-mode &": {
+                              backgroundColor: "rgba(37, 99, 235, 0.16)",
+                              color: "#60a5fa",
+                              borderColor: "rgba(59, 130, 246, 0.3)",
+                            },
                           }}
                         >
                           <AdminPanelSettingsOutlinedIcon sx={{ fontSize: 20 }} />
@@ -837,7 +848,7 @@ const Roles = () => {
                           </Typography>
                           <Box sx={{ display: "flex", alignItems: "center", gap: 0.8, mt: 0.25 }}>
                             {Array.isArray(role.permissions) && role.permissions.length > 0 && (
-                              <Typography sx={{ fontSize: "11.5px", color: "#64748b" }}>
+                              <Typography sx={{ fontSize: "11.5px", color: "#64748b", ".admin-dark-mode &": { color: "#94a3b8 !important" } }}>
                                 {role.permissions.length} privilege{role.permissions.length === 1 ? "" : "s"} granted
                               </Typography>
                             )}
@@ -853,6 +864,11 @@ const Roles = () => {
                                   color: "#2563eb",
                                   border: "1px solid #bfdbfe",
                                   "& .MuiChip-label": { px: 0.8 },
+                                  ".admin-dark-mode &": {
+                                    backgroundColor: "rgba(37, 99, 235, 0.18)",
+                                    color: "#60a5fa",
+                                    borderColor: "rgba(59, 130, 246, 0.35)",
+                                  },
                                 }}
                               />
                             )}
@@ -1075,423 +1091,15 @@ const Roles = () => {
       </Paper>
 
       {/* CREATE / EDIT ROLE: RIGHT-SIDE SLIDE-OVER DRAWER */}
-      <Drawer
-        anchor="right"
+      <RoleFormDrawer
         open={openModal}
-        onClose={() => !submitting && setOpenModal(false)}
-        PaperProps={{
-          sx: {
-            width: { xs: "100%", sm: "92vw", md: "86vw", lg: "78vw", xl: "1260px" },
-            maxWidth: "100vw",
-            backgroundColor: "#f8fafc",
-            display: "flex",
-            flexDirection: "column",
-            boxShadow: "-8px 0 40px rgba(15, 23, 42, 0.16)",
-          },
+        onClose={() => setOpenModal(false)}
+        mode={modalMode}
+        initialRole={selectedRole}
+        onSuccess={(_, savedMode) => {
+          fetchRoles(savedMode === "create" ? 1 : currentPage, searchTerm);
         }}
-      >
-        {/* Sticky Drawer Header */}
-        <Box
-          sx={{
-            position: "sticky",
-            top: 0,
-            zIndex: 10,
-            backgroundColor: "#ffffff",
-            borderBottom: "1px solid #e2e8f0",
-            boxShadow: "0 2px 10px rgba(15, 23, 42, 0.04)",
-          }}
-        >
-          {/* Top Line: Mode Title, Badges & Top Actions */}
-          <Box
-            sx={{
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center",
-              py: 2,
-              px: { xs: 2, sm: 3.5 },
-              borderBottom: "1px solid #f1f5f9",
-            }}
-          >
-            <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
-              <Box
-                sx={{
-                  width: 42,
-                  height: 42,
-                  borderRadius: "12px",
-                  backgroundColor: "#eff6ff",
-                  color: "#2563eb",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  border: "1px solid #dbeafe",
-                }}
-              >
-                <AdminPanelSettingsOutlinedIcon sx={{ fontSize: 24 }} />
-              </Box>
-              <Box>
-                <Typography sx={{ fontWeight: 700, fontSize: "18px", color: "#0f172a" }}>
-                  {modalMode === "create" ? "Create New Role" : `Edit Role: ${selectedRole?.title || ""}`}
-                </Typography>
-                <Typography sx={{ fontSize: "12.5px", color: "#64748b" }}>
-                  Configure role information and assign granular privileges
-                </Typography>
-              </Box>
-            </Box>
-
-            {/* Top Right Save & Close Actions */}
-            <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
-              <Chip
-                icon={<CheckCircleRoundedIcon sx={{ fontSize: "16px !important", color: "#2563eb !important" }} />}
-                label={`${selectedPermissions.length} Privileges Selected`}
-                sx={{
-                  display: { xs: "none", sm: "flex" },
-                  backgroundColor: "#eff6ff",
-                  color: "#1d4ed8",
-                  fontWeight: 700,
-                  fontSize: "12.5px",
-                  borderRadius: "8px",
-                  border: "1px solid #bfdbfe",
-                }}
-              />
-
-              <Button
-                variant="contained"
-                onClick={handleSaveRole}
-                disabled={submitting}
-                sx={{
-                  backgroundColor: "#2563eb",
-                  color: "#ffffff",
-                  fontWeight: 600,
-                  fontSize: "13.5px",
-                  textTransform: "none",
-                  borderRadius: "10px",
-                  px: 2.75,
-                  py: 0.8,
-                  boxShadow: "0 4px 12px rgba(37, 99, 235, 0.25)",
-                  "&:hover": { backgroundColor: "#1d4ed8" },
-                }}
-              >
-                {submitting ? "Saving..." : modalMode === "create" ? "Save Role" : "Update Role"}
-              </Button>
-
-              <IconButton
-                size="small"
-                onClick={() => setOpenModal(false)}
-                disabled={submitting}
-                sx={{
-                  color: "#64748b",
-                  backgroundColor: "#f1f5f9",
-                  borderRadius: "10px",
-                  p: 0.9,
-                  "&:hover": { backgroundColor: "#e2e8f0", color: "#0f172a" },
-                }}
-              >
-                <CloseRoundedIcon sx={{ fontSize: 20 }} />
-              </IconButton>
-            </Box>
-          </Box>
-
-          {/* Form Fields: Role & Descriptions */}
-          <Box
-            sx={{
-              p: { xs: 2, sm: 3 },
-              backgroundColor: "#ffffff",
-              display: "grid",
-              gridTemplateColumns: { xs: "1fr", md: "1fr 1.6fr" },
-              gap: 2,
-            }}
-          >
-            <Box>
-              <Typography sx={{ fontSize: "13px", fontWeight: 700, color: "#1e293b", mb: 0.75 }}>
-                Role Name <span style={{ color: "#ef4444" }}>*</span>
-              </Typography>
-              <FastRoleTextField
-                fullWidth
-                size="small"
-                field="title"
-                placeholder="e.g. POS Access, Store Manager, Web Admin"
-                value={formData.title}
-                formValuesRef={formValuesRef}
-                onCommit={commitFieldValue}
-                touchedField={touched.title}
-                error={Boolean(touched.title && errors.title)}
-                helperText={touched.title && errors.title ? errors.title : ""}
-                sx={{
-                  "& .MuiOutlinedInput-root": {
-                    borderRadius: "10px",
-                    backgroundColor: "#f8fafc",
-                    fontSize: "14px",
-                    "& fieldset": { borderColor: "#e2e8f0" },
-                    "&:hover fieldset": { borderColor: "#cbd5e1" },
-                    "&.Mui-focused": {
-                      backgroundColor: "#ffffff",
-                      "& fieldset": { borderColor: "#2563eb", borderWidth: "1.5px" },
-                    },
-                  },
-                }}
-              />
-            </Box>
-
-            <Box>
-              <Typography sx={{ fontSize: "13px", fontWeight: 700, color: "#1e293b", mb: 0.75 }}>
-                Description
-              </Typography>
-              <FastRoleTextField
-                fullWidth
-                size="small"
-                field="description"
-                placeholder="Provide a short description of the responsibilities and scope of this role..."
-                value={formData.description}
-                formValuesRef={formValuesRef}
-                onCommit={commitFieldValue}
-                touchedField={touched.description}
-                sx={{
-                  "& .MuiOutlinedInput-root": {
-                    borderRadius: "10px",
-                    backgroundColor: "#f8fafc",
-                    fontSize: "14px",
-                    "& fieldset": { borderColor: "#e2e8f0" },
-                    "&:hover fieldset": { borderColor: "#cbd5e1" },
-                    "&.Mui-focused": {
-                      backgroundColor: "#ffffff",
-                      "& fieldset": { borderColor: "#2563eb", borderWidth: "1.5px" },
-                    },
-                  },
-                }}
-              />
-            </Box>
-          </Box>
-
-          {/* Privilege Controls: Search filter & Batch Toggles */}
-          <Box
-            sx={{
-              px: { xs: 2, sm: 3 },
-              py: 1.5,
-              backgroundColor: "#f1f5f9",
-              borderTop: "1px solid #e2e8f0",
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center",
-              flexWrap: "wrap",
-              gap: 1.5,
-            }}
-          >
-            {/* Live Filter Box */}
-            <Box sx={{ display: "flex", alignItems: "center", gap: 1, flex: { xs: "1 1 100%", sm: "0 1 380px" } }}>
-              <TextField
-                fullWidth
-                size="small"
-                placeholder="Filter privileges by keyword (e.g. pos, orders, stock)..."
-                value={privilegeFilterInput}
-                onChange={(e) => setPrivilegeFilterInput(e.target.value)}
-                sx={{
-                  "& .MuiOutlinedInput-root": {
-                    borderRadius: "9px",
-                    backgroundColor: "#ffffff",
-                    fontSize: "13px",
-                    "& fieldset": { borderColor: "#cbd5e1" },
-                    "&:hover fieldset": { borderColor: "#94a3b8" },
-                    "&.Mui-focused": {
-                      "& fieldset": { borderColor: "#2563eb" },
-                    },
-                  },
-                }}
-                InputProps={{
-                  startAdornment: (
-                    <InputAdornment position="start">
-                      <FilterListRoundedIcon sx={{ color: "#64748b", fontSize: 18 }} />
-                    </InputAdornment>
-                  ),
-                  endAdornment: privilegeFilter ? (
-                    <InputAdornment position="end">
-                      <IconButton size="small" onClick={() => { setPrivilegeFilterInput(""); setPrivilegeFilter(""); }} sx={{ p: 0.5 }}>
-                        <ClearRoundedIcon sx={{ fontSize: 16 }} />
-                      </IconButton>
-                    </InputAdornment>
-                  ) : null,
-                }}
-              />
-            </Box>
-
-            {/* Quick Batch Select / Deselect */}
-            <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-              <Button
-                size="small"
-                startIcon={<DoneAllRoundedIcon sx={{ fontSize: "16px !important" }} />}
-                onClick={handleSelectAllGlobal}
-                sx={{
-                  textTransform: "none",
-                  fontSize: "12.5px",
-                  fontWeight: 600,
-                  color: "#2563eb",
-                  backgroundColor: "#ffffff",
-                  borderRadius: "8px",
-                  px: 1.75,
-                  py: 0.6,
-                  border: "1px solid #bfdbfe",
-                  "&:hover": { backgroundColor: "#eff6ff", borderColor: "#2563eb" },
-                }}
-              >
-                Select All ({allPrivilegeIds.length})
-              </Button>
-              <Button
-                size="small"
-                startIcon={<RemoveDoneRoundedIcon sx={{ fontSize: "16px !important" }} />}
-                onClick={handleDeselectAllGlobal}
-                sx={{
-                  textTransform: "none",
-                  fontSize: "12.5px",
-                  fontWeight: 600,
-                  color: "#64748b",
-                  backgroundColor: "#ffffff",
-                  borderRadius: "8px",
-                  px: 1.75,
-                  py: 0.6,
-                  border: "1px solid #cbd5e1",
-                  "&:hover": { backgroundColor: "#f8fafc", color: "#0f172a" },
-                }}
-              >
-                Deselect All
-              </Button>
-            </Box>
-          </Box>
-        </Box>
-
-        {/* Drawer Scrollable Body: 3 Columns Grid of Privileges */}
-        <Box
-          sx={{
-            flex: 1,
-            overflowY: "auto",
-            p: { xs: 2, sm: 3 },
-            width: "100%",
-            boxSizing: "border-box",
-          }}
-        >
-          {filteredGroups.length === 0 ? (
-            <Paper
-              elevation={0}
-              sx={{
-                p: 6,
-                textAlign: "center",
-                borderRadius: "16px",
-                border: "1px dashed #cbd5e1",
-                backgroundColor: "#ffffff",
-              }}
-            >
-              <Typography sx={{ fontWeight: 600, fontSize: "15px", color: "#1e293b", mb: 0.5 }}>
-                No privileges match "{privilegeFilter}"
-              </Typography>
-              <Typography sx={{ color: "#64748b", fontSize: "13px", mb: 2 }}>
-                Try searching for another keyword or clear the filter.
-              </Typography>
-              <Button
-                size="small"
-                variant="outlined"
-                onClick={() => { setPrivilegeFilterInput(""); setPrivilegeFilter(""); }}
-                sx={{ textTransform: "none", borderRadius: "8px" }}
-              >
-                Clear Filter
-              </Button>
-            </Paper>
-          ) : (
-            <Box
-              sx={{
-                display: "grid",
-                gridTemplateColumns: {
-                  xs: "1fr",
-                  md: "repeat(3, minmax(0, 1fr))",
-                },
-                gap: 2.5,
-                width: "100%",
-                alignItems: "start",
-                boxSizing: "border-box",
-              }}
-            >
-              {/* Column 1 */}
-              <Box sx={{ display: "flex", flexDirection: "column", gap: 2, minWidth: 0, width: "100%" }}>
-                {filteredGroups
-                  .filter((g) => g.column === 1)
-                  .map(renderPrivilegeGroup)}
-              </Box>
-
-              {/* Column 2 */}
-              <Box sx={{ display: "flex", flexDirection: "column", gap: 2, minWidth: 0, width: "100%" }}>
-                {filteredGroups
-                  .filter((g) => g.column === 2)
-                  .map(renderPrivilegeGroup)}
-              </Box>
-
-              {/* Column 3 */}
-              <Box sx={{ display: "flex", flexDirection: "column", gap: 2, minWidth: 0, width: "100%" }}>
-                {filteredGroups
-                  .filter((g) => g.column === 3)
-                  .map(renderPrivilegeGroup)}
-              </Box>
-            </Box>
-          )}
-        </Box>
-
-        {/* Drawer Sticky Footer Bar */}
-        <Box
-          sx={{
-            position: "sticky",
-            bottom: 0,
-            zIndex: 10,
-            backgroundColor: "#ffffff",
-            borderTop: "1px solid #e2e8f0",
-            py: 2,
-            px: { xs: 2, sm: 3.5 },
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            boxShadow: "0 -4px 16px rgba(15, 23, 42, 0.05)",
-          }}
-        >
-          <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-            <Typography sx={{ fontSize: "13px", color: "#64748b", fontWeight: 500 }}>
-              <strong style={{ color: "#0f172a", fontWeight: 700 }}>{selectedPermissions.length}</strong> of {allPrivilegeIds.length} privileges assigned
-            </Typography>
-          </Box>
-
-          <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
-            <Button
-              onClick={() => setOpenModal(false)}
-              disabled={submitting}
-              sx={{
-                color: "#64748b",
-                fontWeight: 600,
-                fontSize: "13.5px",
-                textTransform: "none",
-                borderRadius: "10px",
-                px: 2.5,
-                py: 0.8,
-                "&:hover": { backgroundColor: "#f1f5f9", color: "#0f172a" },
-              }}
-            >
-              Cancel
-            </Button>
-            <Button
-              variant="contained"
-              onClick={handleSaveRole}
-              disabled={submitting}
-              sx={{
-                backgroundColor: "#2563eb",
-                color: "#ffffff",
-                fontWeight: 600,
-                fontSize: "13.5px",
-                textTransform: "none",
-                borderRadius: "10px",
-                px: 3.5,
-                py: 0.85,
-                boxShadow: "0 4px 12px rgba(37, 99, 235, 0.25)",
-                "&:hover": { backgroundColor: "#1d4ed8" },
-              }}
-            >
-              {submitting ? "Saving..." : modalMode === "create" ? "Save Role" : "Update Role"}
-            </Button>
-          </Box>
-        </Box>
-      </Drawer>
+      />
 
       {/* DELETE CONFIRMATION DIALOG */}
       <Dialog
@@ -1593,6 +1201,11 @@ const Roles = () => {
               alignItems: "center",
               justifyContent: "center",
               border: "1px solid #dbeafe",
+              ".admin-dark-mode &": {
+                backgroundColor: "rgba(37, 99, 235, 0.16)",
+                color: "#60a5fa",
+                borderColor: "rgba(59, 130, 246, 0.3)",
+              },
             }}
           >
             <SyncRoundedIcon sx={{ fontSize: 24 }} />
